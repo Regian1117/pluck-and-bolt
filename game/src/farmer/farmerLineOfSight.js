@@ -1,69 +1,39 @@
-export function evaluateFarmerLineOfSight(farmer, turkey, coverObjects, decoys, clouds, dt) {
-  let activeLure = null;
+export function evaluateFarmerLineOfSight(f, t, covers, decoys, clouds, dt, noise = null) {
+  let lure = null;
   for (const d of decoys) {
-    if (Math.hypot(d.x - farmer.x, d.y - farmer.y) < 330) {
-      activeLure = d;
-      d.luredFarmer = true;
-      break;
-    }
+    if (Math.hypot(d.x - f.x, d.y - f.y) < 350) { lure = d; d.luredFarmer = true; break; }
   }
-  farmer.lureTarget = activeLure;
-  if (activeLure) {
-    farmer.mode = 'LURED';
-    farmer.alertLevel = Math.max(0.2, farmer.alertLevel - dt * 0.35);
+  f.lureTarget = lure;
+  if (lure) {
+    f.mode = 'LURED'; f.alertLevel = Math.max(0.2, f.alertLevel - dt * 0.35);
     return { spotted: false, decoyed: true, heard: false };
   }
 
-  const dx = turkey.x - farmer.x;
-  const dy = turkey.y - farmer.y;
-  const dist = Math.hypot(dx, dy);
+  const dx = t.x - f.x; const dy = t.y - f.y; const dist = Math.hypot(dx, dy);
+  let occ = Boolean(t.hidingIn);
+  if (!occ) occ = covers.some((c) => !c.broken && segCircle(f.x, f.y, t.x, t.y, c.x, c.y, c.radius * 0.75));
+  if (!occ) occ = clouds.some((c) => segCircle(f.x, f.y, t.x, t.y, c.x, c.y, c.radius * 0.85));
 
-  let occluded = Boolean(turkey.hidingIn);
-  if (!occluded) {
-    for (const cover of coverObjects) {
-      if (cover.broken) continue;
-      if (segmentHitsCircle(farmer.x, farmer.y, turkey.x, turkey.y, cover.x, cover.y, cover.radius * 0.72)) {
-        occluded = true;
-        break;
-      }
-    }
-  }
-  if (!occluded) {
-    for (const c of clouds) {
-      if (segmentHitsCircle(farmer.x, farmer.y, turkey.x, turkey.y, c.x, c.y, c.radius * 0.85)) {
-        occluded = true;
-        break;
-      }
-    }
-  }
+  const diff = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - f.lanternAngle), Math.cos(Math.atan2(dy, dx) - f.lanternAngle)));
+  const inCone = dist < 365 && diff < 0.62 && !occ;
+  const earR = noise ? noise.hearingRadiusPx + 65 : t.noiseRadius + 80;
+  const loud = noise ? noise.noiseLevel >= 58 : t.sprinting;
+  const heard = dist < earR && loud && !t.hidingIn;
+  const close = dist < 110 && !t.hidingIn;
 
-  const angleToTurkey = Math.atan2(dy, dx);
-  const angleDiff = Math.abs(Math.atan2(Math.sin(angleToTurkey - farmer.lanternAngle), Math.cos(angleToTurkey - farmer.lanternAngle)));
-  const inCone = dist < 340 && angleDiff < 0.62 && !occluded;
-  const heardSprint = dist < turkey.noiseRadius + 80 && turkey.sprinting && !turkey.hidingIn;
-  const closeBody = dist < 110 && !turkey.hidingIn;
-
-  const detected = inCone || heardSprint || closeBody;
-  if (detected) {
-    farmer.alertLevel = Math.min(1, farmer.alertLevel + dt * 2.4);
-    farmer.lastKnownX = turkey.x;
-    farmer.lastKnownY = turkey.y;
-    farmer.mode = 'CHASE';
+  if (inCone || heard || close) {
+    f.alertLevel = Math.min(1, f.alertLevel + dt * 2.4);
+    f.lastKnownX = t.x; f.lastKnownY = t.y; f.mode = 'CHASE';
   } else {
-    farmer.alertLevel = Math.max(0, farmer.alertLevel - dt * 0.45);
-    if (farmer.mode === 'CHASE' && farmer.alertLevel < 0.25) farmer.mode = 'SEARCH';
+    f.alertLevel = Math.max(0, f.alertLevel - dt * 0.45);
+    if (f.mode === 'CHASE' && f.alertLevel < 0.25) f.mode = 'SEARCH';
   }
-
-  return { spotted: inCone || closeBody, decoyed: false, heard: heardSprint };
+  return { spotted: inCone || close, decoyed: false, heard };
 }
 
-function segmentHitsCircle(ax, ay, bx, by, cx, cy, r) {
-  const abx = bx - ax;
-  const aby = by - ay;
-  const lenSq = abx * abx + aby * aby;
-  if (lenSq < 1) return false;
-  const t = Math.max(0, Math.min(1, ((cx - ax) * abx + (cy - ay) * aby) / lenSq));
-  const px = ax + abx * t;
-  const py = ay + aby * t;
-  return Math.hypot(cx - px, cy - py) <= r;
+function segCircle(ax, ay, bx, by, cx, cy, r) {
+  const abx = bx - ax; const aby = by - ay; const len = abx * abx + aby * aby;
+  if (len < 1) return false;
+  const k = Math.max(0, Math.min(1, ((cx - ax) * abx + (cy - ay) * aby) / len));
+  return Math.hypot(cx - (ax + abx * k), cy - (ay + aby * k)) <= r;
 }

@@ -1,87 +1,66 @@
 export function renderHideoutShopScreen(root, offer, vm, callbacks) {
   root.className = 'overlay-root interactive';
-  const stageLabels = ['FARMYARD', 'BARN', 'PANTRY', 'KITCHEN'];
-  const routeHtml = stageLabels.map((label, idx) => {
-    const done = idx < offer.stageCompleted;
-    const next = idx === offer.stageCompleted;
-    const bg = done ? '#4A6B49' : next ? '#FFD87A' : '#EFE0C1';
-    const fg = done ? '#F7EEDB' : '#1E1713';
-    const tag = done ? `${label} OK` : next ? `${label} NEXT` : label;
-    return `<span style="padding:5px 12px;border:2.5px solid #1E1713;border-radius:8px;background:${bg};color:${fg};font-weight:900;font-size:14px;">${tag}</span>`;
-  }).join('<span style="font-weight:900;font-size:16px;">&rarr;</span>');
+  const labels = ['FARMYARD', 'BARN', 'CELLAR', 'PANTRY', 'KITCHEN'];
+  const routeHtml = labels.map((l, i) => {
+    const done = i < offer.stageCompleted;
+    const next = i === offer.stageCompleted;
+    return `<span class="hud-pill" style="background:${done ? '#4A6B49' : next ? '#FFD87A' : '#EFE0C1'};color:${done ? '#F7EEDB' : '#23140D'};font-size:11px;padding:2px 7px;">${done ? `${l} OK` : next ? `${l} NEXT` : l}</span>`;
+  }).join('<span>&rarr;</span>');
 
   const cardsHtml = offer.choices.map((perk, idx) => {
     const picked = offer.selectedIndex === idx;
-    const headline = summarizePerkHeadline(perk);
     return `
       <button type="button" class="perk-pick-card" data-idx="${idx}"
-        style="flex:1;min-width:0;text-align:left;padding:14px;border:3.5px solid #1E1713;border-radius:12px;
-        background:${picked ? '#FFD87A' : '#F7EEDB'};box-shadow:${picked ? '4px 5px 0 #D95D24' : '3px 4px 0 #1E1713'};cursor:pointer;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span style="background:#1E1713;color:#FFD87A;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:900;">[${idx + 1}] ${perk.category.toUpperCase()}</span>
-          ${picked ? '<span style="color:#B8292F;font-weight:900;font-size:13px;">EQUIPPED</span>' : ''}
+        style="flex:1;min-width:0;text-align:left;padding:9px 11px;border:3px solid #23140D;border-radius:10px;background:${picked ? '#FFD87A' : '#F7EEDB'};box-shadow:${picked ? '3px 4px 0 #D95D24' : '2px 3px 0 #23140D'};cursor:pointer;">
+        <div class="fx-b" style="margin-bottom:3px;">
+          <span style="background:#23140D;color:#FFD87A;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:900;">[${idx + 1}] ${perk.category.toUpperCase()}</span>
+          ${picked ? '<span style="color:#B8292F;font-weight:900;font-size:11px;">EQUIPPED</span>' : ''}
         </div>
-        <div style="font-family:var(--font-display);font-size:22px;font-weight:900;color:#1E1713;margin-bottom:8px;">${perk.name}</div>
-        <div style="font-size:18px;font-weight:900;color:#1E1713;line-height:1.25;">${headline}</div>
-      </button>
-    `;
+        <div style="font-family:var(--font-display);font-size:18px;font-weight:900;">${perk.name}</div>
+        <div style="font-size:15px;font-weight:900;">${summarizePerkHeadline(perk)}</div>
+      </button>`;
   }).join('');
 
-  const nextName = stageLabels[offer.nextStageNumber - 1] || 'KITCHEN';
+  const nextName = labels[offer.nextStageNumber - 1] || 'CELLAR';
   root.innerHTML = `
-    <div style="height:100%;display:flex;align-items:center;justify-content:center;padding:20px;
-      background:repeating-linear-gradient(90deg, rgba(107,62,38,0.72) 0 88px, rgba(84,47,28,0.76) 88px 92px),
-      radial-gradient(circle at 50% 35%, rgba(255,216,122,0.38), rgba(30,23,19,0.72));">
-      <div class="storybook-card" style="width:100%;max-width:920px;padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:13px;font-weight:900;color:#4A6B49;">STAGE ${offer.stageCompleted} CLEAR &middot; SCORE ${vm.score.toLocaleString()}</div>
-            <h2 class="storybook-title" style="font-size:30px;font-weight:900;color:#1E1713;">HIDEOUT REFIT: PICK 1 OF 3</h2>
-          </div>
-          <div style="background:#B8292F;color:#F7EEDB;border:3px solid #1E1713;border-radius:10px;padding:7px 14px;text-align:right;box-shadow:2px 3px 0 #1E1713;">
-            <div style="font-size:11px;font-weight:900;">INCOMING CRISIS</div>
-            <div style="font-size:15px;font-weight:900;">${offer.crisisPreview.title}</div>
-          </div>
+    <div class="fc" style="height:100%;justify-content:space-between;padding:10px 14px;">
+      <div class="fx-b" style="align-items:flex-start;gap:10px;">
+        <div class="hud-pill" style="background:#4A6B49;color:#F7EEDB;font-size:12.5px;">HIDDEN! &middot; NOISE: ${vm.noiseLabel || 'QUIET'} &middot; HEARS ${vm.hearingM || '2.4'}m</div>
+        <div class="woodblock-hero" style="font-size:clamp(50px,6.4vw,68px);line-height:0.9;">HIDDEN!</div>
+        <div class="hud-pill" style="background:#B8292F;color:#F7EEDB;font-size:12.5px;">NEXT CRISIS: ${offer.crisisPreview.title}</div>
+      </div>
+      <div style="flex:1;"></div>
+      <div class="storybook-card fc" style="padding:10px 14px;gap:7px;">
+        <div class="fx-b" style="gap:8px;flex-wrap:wrap;">
+          <h2 class="storybook-title" style="font-size:21px;font-weight:900;">HIDEOUT REFIT &middot; PICK 1 OF 3 (SCORE ${vm.score.toLocaleString()})</h2>
+          <div class="fx" style="gap:4px;">${routeHtml}</div>
         </div>
-
-        <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px;background:#EFE0C1;border:2.5px solid #1E1713;border-radius:10px;">
-          ${routeHtml}
-        </div>
-
-        <div style="display:flex;gap:14px;">${cardsHtml}</div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-size:14px;font-weight:900;color:#6B3E26;">FEATHERS ${vm.feathers}/${vm.maxFeathers} &middot; PERKS OWNED: ${vm.ownedPerksCount}</div>
-          <button id="bolt-next-btn" type="button" class="storybook-btn primary" style="font-size:18px;padding:10px 24px;font-weight:900;">
-            BOLT TO ${nextName} &rarr;
-          </button>
+        <div class="fx" style="gap:10px;">${cardsHtml}</div>
+        <div class="fx-b">
+          <div style="font-size:12.5px;font-weight:900;color:#6B3E26;">FEATHERS ${vm.feathers}/${vm.maxFeathers} &middot; PERKS OWNED: ${vm.ownedPerksCount}</div>
+          <button id="bolt-next-btn" type="button" class="storybook-btn primary" style="font-size:15px;padding:7px 18px;">BOLT TO ${nextName} &rarr;</button>
         </div>
       </div>
-    </div>
-  `;
-
-  root.querySelectorAll('.perk-pick-card').forEach((btn) => {
-    btn.addEventListener('click', () => callbacks.onSelectPerk(Number(btn.dataset.idx)));
-  });
+    </div>`;
+  root.querySelectorAll('.perk-pick-card').forEach((b) => b.addEventListener('click', () => callbacks.onSelectPerk(Number(b.dataset.idx))));
   root.querySelector('#bolt-next-btn')?.addEventListener('click', () => callbacks.onContinue());
 }
 
 function summarizePerkHeadline(perk) {
   const m = perk.mod || {};
-  const parts = [];
-  if (m.speedPct) parts.push(`+${Math.round(m.speedPct * 100)}% RUN SPEED`);
-  if (m.sprintBonus) parts.push(`+${Math.round(m.sprintBonus * 100)}% SPRINT`);
-  if (m.jumpPct) parts.push(`+${Math.round(m.jumpPct * 100)}% JUMP`);
-  if (m.drainReducePct) parts.push(`-${Math.round(m.drainReducePct * 100)}% DRAIN`);
-  if (m.regenPct) parts.push(`+${Math.round(m.regenPct * 100)}% REGEN`);
-  if (m.staminaBonus) parts.push(`+${m.staminaBonus} STAMINA`);
-  if (m.decoyCdReducePct) parts.push(`-${Math.round(m.decoyCdReducePct * 100)}% DECOY CD`);
-  if (m.hideBonusSec) parts.push(`+${m.hideBonusSec}s HIDE`);
-  if (m.extraAirFlap) parts.push(`+${m.extraAirFlap} AIR FLAP`);
-  if (m.extraInvuln) parts.push(`+${m.extraInvuln}s SHIELD`);
-  if (m.styleMult) parts.push(`+${Math.round(m.styleMult * 100)}% STYLE`);
-  if (m.healFeather) parts.push(`+${m.healFeather} FEATHER`);
-  if (m.pepperCloudDecoy) parts.push('PEPPER CLOUD DECOY');
-  if (m.gravySlide) parts.push('GRAVY SPEED BOOST');
-  return parts.slice(0, 2).join(' · ') || perk.category.toUpperCase();
+  if (m.hideBonusSec && !m.decoyCdReducePct) return `+${m.hideBonusSec}s HIDE`;
+  if (m.jumpPct && m.sprintBonus) return `+${Math.round(m.jumpPct * 100)}% JUMP`;
+  if (m.decoyCdReducePct) return `-${Math.round(m.decoyCdReducePct * 100)}% DECOY`;
+  if (m.speedPct) return `+${Math.round(m.speedPct * 100)}% RUN SPEED`;
+  if (m.sprintBonus) return `+${Math.round(m.sprintBonus * 100)}% SPRINT`;
+  if (m.drainReducePct) return `-${Math.round(m.drainReducePct * 100)}% DRAIN`;
+  if (m.regenPct) return `+${Math.round(m.regenPct * 100)}% REGEN`;
+  if (m.staminaBonus) return `+${m.staminaBonus} STAMINA`;
+  if (m.extraAirFlap) return `+${m.extraAirFlap} AIR FLAP`;
+  if (m.extraInvuln) return `+${m.extraInvuln}s SHIELD`;
+  if (m.styleMult) return `+${Math.round(m.styleMult * 100)}% STYLE`;
+  if (m.healFeather) return `+${m.healFeather} FEATHER`;
+  if (m.pepperCloudDecoy) return 'PEPPER DECOY';
+  if (m.gravySlide) return 'GRAVY BOOST';
+  return perk.category.toUpperCase();
 }

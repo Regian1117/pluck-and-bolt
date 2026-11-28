@@ -1,166 +1,88 @@
-export function drawFarmerSprite(ctx, farmer, camX, timeSec, turkey = null) {
+export function drawFarmerSprite(ctx, farmer, camX, timeSec, turkey = null, scaleOverride = 1) {
   const fx = farmer.x - camX;
   const fy = farmer.y;
-  const lanternX = fx + farmer.facing * 20;
-  const lanternY = fy - 14;
+  const lx = fx + farmer.facing * 36 * scaleOverride;
+  const ly = fy - 48 * scaleOverride;
 
-  // Lantern vision cone
   ctx.save();
-  ctx.translate(lanternX, lanternY);
-  ctx.rotate(farmer.lanternAngle);
-  const coneGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 300);
-  if (farmer.mode === 'CHASE' || farmer.lungeState !== 'IDLE') {
-    coneGrad.addColorStop(0, 'rgba(255, 122, 26, 0.34)');
-    coneGrad.addColorStop(1, 'rgba(184, 41, 47, 0.02)');
-  } else {
-    coneGrad.addColorStop(0, 'rgba(255, 216, 122, 0.28)');
-    coneGrad.addColorStop(1, 'rgba(255, 216, 122, 0.02)');
-  }
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.arc(0, 0, 300, -0.5, 0.5);
-  ctx.closePath();
-  ctx.fill();
+  ctx.translate(lx, ly); ctx.rotate(farmer.lanternAngle);
+  const cone = ctx.createRadialGradient(0, 0, 16, 0, 0, 360 * scaleOverride);
+  const chasing = farmer.mode === 'CHASE' || farmer.lungeState !== 'IDLE';
+  cone.addColorStop(0, chasing ? 'rgba(255,136,36,0.38)' : 'rgba(255,216,122,0.42)');
+  cone.addColorStop(1, chasing ? 'rgba(184,41,47,0.02)' : 'rgba(255,216,122,0.02)');
+  ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 360 * scaleOverride, -0.5, 0.5); ctx.closePath(); ctx.fill();
   ctx.restore();
 
-  // Sightline straight from Jed's lantern to Barnaby's center when spotted
-  if ((farmer.mode === 'CHASE' || farmer.lungeState !== 'IDLE') && turkey && !turkey.hidingIn) {
+  if (chasing && turkey && !turkey.hidingIn && scaleOverride >= 0.8) {
     ctx.save();
-    ctx.strokeStyle = '#B8292F';
-    ctx.lineWidth = 2.8;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(lanternX, lanternY);
-    ctx.lineTo(turkey.x - camX, turkey.y - turkey.z - 8);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
+    ctx.strokeStyle = '#B8292F'; ctx.lineWidth = 3; ctx.setLineDash([8, 5]);
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(turkey.x - camX, turkey.y - turkey.z - 20); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
   }
 
   ctx.save();
-  ctx.fillStyle = 'rgba(30,23,19,0.28)';
-  ctx.beginPath();
-  ctx.ellipse(fx, fy + 22, 31, 10, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = 'rgba(35,20,13,0.28)';
+  ctx.beginPath(); ctx.ellipse(fx, fy + 26 * scaleOverride, 42 * scaleOverride, 12 * scaleOverride, 0, 0, Math.PI * 2); ctx.fill();
 
-  ctx.translate(fx, fy);
-  ctx.scale(farmer.facing * 1.25, 1.25);
+  ctx.translate(fx, fy - 24 * scaleOverride);
+  ctx.scale(farmer.facing * 1.9 * scaleOverride, 1.9 * scaleOverride);
 
   const step = Math.sin(farmer.stridePhase) * 9;
-  ctx.strokeStyle = '#1E1713';
-  ctx.lineWidth = 3.8;
-  ctx.beginPath();
-  ctx.moveTo(-7, 6);
-  ctx.lineTo(-7 - step, 20);
-  ctx.moveTo(7, 6);
-  ctx.lineTo(7 + step, 20);
-  ctx.stroke();
+  ctx.strokeStyle = '#23140D'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-7, 6); ctx.lineTo(-7 - step, 22); ctx.moveTo(7, 6); ctx.lineTo(7 + step, 22); ctx.stroke();
+  ell(ctx, -7 - step, 23, 7.5, 4.2, '#5A2D18', 2.2);
+  ell(ctx, 7 + step, 23, 7.5, 4.2, '#5A2D18', 2.2);
 
-  ctx.fillStyle = '#6B3E26';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.ellipse(-7 - step, 21, 7, 4, 0, 0, Math.PI * 2);
-  ctx.ellipse(7 + step, 21, 7, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
+  rbox(ctx, -16, -24, 32, 32, 8, '#B8292F', 2.6);
+  ctx.fillStyle = '#23140D'; ctx.fillRect(-15, -18, 30, 3);
+  rbox(ctx, -14, -12, 28, 21, 6, '#3B5C7A', 2.6);
+  ctx.fillStyle = '#F7EEDB'; ctx.fillRect(-9, -9, 18, 16); ctx.strokeRect(-9, -9, 18, 16);
+  ctx.fillStyle = '#FFD87A'; ctx.fillRect(-11, -11, 3, 3); ctx.fillRect(8, -11, 3, 3);
 
-  // Plaid flannel + denim overalls + cream apron
-  ctx.fillStyle = '#B8292F';
-  ctx.strokeStyle = '#1E1713';
-  ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  ctx.roundRect(-16, -24, 32, 32, 8);
-  ctx.fill();
-  ctx.stroke();
+  ell(ctx, 2, -33, 12, 12, '#F2C6A0', 2.6);
+  ctx.fillStyle = '#6B3E26'; ctx.beginPath(); ctx.arc(3, -27, 9, 0, Math.PI); ctx.fill(); ctx.stroke();
+  ell(ctx, 10, -33, 3.2, 2.6, '#D95D24', 1.8);
+  ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(1, -39); ctx.lineTo(10, -36); ctx.stroke();
 
-  ctx.fillStyle = '#3B5C7A';
-  ctx.beginPath();
-  ctx.roundRect(-14, -12, 28, 21, 6);
-  ctx.fill();
-  ctx.stroke();
+  ell(ctx, 1, -43, 25, 5.5, '#FFD87A', 2.6);
+  rbox(ctx, -11, -55, 24, 12, 4, '#FFD87A', 2.6);
+  ctx.fillStyle = '#B8292F'; ctx.fillRect(-11, -47, 24, 4);
 
-  ctx.fillStyle = '#F7EEDB';
-  ctx.fillRect(-9, -9, 18, 16);
-  ctx.strokeRect(-9, -9, 18, 16);
-
-  // Head + bushy beard + straw hat with crimson band
-  ctx.fillStyle = '#F2C6A0';
-  ctx.beginPath();
-  ctx.arc(2, -33, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#6B3E26';
-  ctx.beginPath();
-  ctx.arc(3, -27, 9, 0, Math.PI);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#FFD87A';
-  ctx.beginPath();
-  ctx.ellipse(1, -42, 22, 5.5, -0.06, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.roundRect(-10, -54, 22, 12, 4);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#B8292F';
-  ctx.fillRect(-10, -46, 22, 4);
-
-  // Brass lantern + raised cleaver
-  ctx.fillStyle = '#FFD87A';
-  ctx.fillRect(14, -16, 8, 11);
-  ctx.strokeRect(14, -16, 8, 11);
-
-  const armRot = farmer.lungeState === 'WINDUP' ? -0.9 : Math.sin(timeSec * 8) * 0.15;
+  ctx.fillStyle = '#FFD87A'; ctx.fillRect(15, -18, 9, 12); ctx.strokeRect(15, -18, 9, 12);
   ctx.save();
-  ctx.translate(10, -18);
-  ctx.rotate(armRot);
-  ctx.strokeStyle = '#1E1713';
-  ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(18, -16);
-  ctx.stroke();
-  ctx.fillStyle = '#DDE3E8';
-  ctx.beginPath();
-  ctx.roundRect(14, -28, 14, 13, 3);
-  ctx.fill();
-  ctx.stroke();
+  ctx.translate(12, -18);
+  ctx.rotate(farmer.lungeState === 'WINDUP' ? -0.68 : Math.sin(timeSec * 8) * 0.15);
+  ctx.strokeStyle = '#23140D'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24, -14); ctx.stroke();
+  rbox(ctx, 19, -27, 16, 13, 3, '#DDE3E8', 2.6);
   ctx.restore();
 
   if (farmer.stunTimer > 0) {
     for (let i = 0; i < 3; i += 1) {
       const a = timeSec * 7 + (i * Math.PI * 2) / 3;
-      ctx.fillStyle = '#FFD87A';
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * 16, -62 + Math.sin(a) * 5, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ell(ctx, Math.cos(a) * 16, -63 + Math.sin(a) * 5, 4, 4, '#FFD87A', 2.2);
     }
   }
   ctx.restore();
 
-  if (farmer.stunTimer > 0 || farmer.mode === 'CHASE' || farmer.mode === 'SEARCH' || farmer.mode === 'LURED') {
-    const label = farmer.stunTimer > 0 ? 'STUNNED!' : farmer.mode === 'CHASE' ? 'SPOTTED !' : farmer.mode === 'LURED' ? 'DUH ?' : 'SEARCH ?';
-    const bg = farmer.mode === 'CHASE' ? '#B8292F' : '#FFD87A';
-    const fg = farmer.mode === 'CHASE' ? '#F7EEDB' : '#1E1713';
-    ctx.save();
-    ctx.font = '900 13px "Trebuchet MS", sans-serif';
-    const w = ctx.measureText(label).width + 16;
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(fx - w / 2, fy - 110, w, 22, 6);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = fg;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, fx, fy - 99);
+  if (scaleOverride >= 0.8 && (farmer.stunTimer > 0 || chasing || farmer.mode === 'SEARCH' || farmer.mode === 'LURED')) {
+    const label = farmer.stunTimer > 0 ? 'STUNNED!' : farmer.lungeState === 'WINDUP' ? 'CORNERING!' : farmer.mode === 'CHASE' ? 'SPOTTED!' : farmer.mode === 'LURED' ? 'DUH?' : 'SEARCHING ?';
+    ctx.save(); ctx.font = '900 14px "Trebuchet MS", sans-serif';
+    const w = ctx.measureText(label).width + 18;
+    const tagY = fy - 166 * scaleOverride;
+    rbox(ctx, fx - w / 2, tagY, w, 24, 6, farmer.mode === 'CHASE' ? '#B8292F' : '#FFD87A', 2.8);
+    ctx.fillStyle = farmer.mode === 'CHASE' ? '#F7EEDB' : '#23140D';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, fx, tagY + 12);
     ctx.restore();
   }
+}
+
+function ell(ctx, x, y, rx, ry, fill, lw) {
+  ctx.fillStyle = fill; ctx.strokeStyle = '#23140D'; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
+function rbox(ctx, x, y, w, h, r, fill, lw) {
+  ctx.fillStyle = fill; ctx.strokeStyle = '#23140D'; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke();
 }

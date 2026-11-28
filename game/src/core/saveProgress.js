@@ -1,39 +1,19 @@
-export function loadSaveProgress(storageKey = 'pluck_bolt_hearth_hollow_v1') {
-  const defaults = {
-    bestScore: 0,
-    dailyBestScore: 0,
-    dailyDateKey: '',
-    totalEscapes: 0,
-    totalRuns: 0,
-    unlockedBreeds: ['barnaby', 'pippin'],
-    unlockedFeats: [],
-    selectedBreed: 'barnaby',
-  };
-
+export function loadSaveProgress(key = 'pluck_bolt_hearth_hollow_v1') {
+  const def = { bestScore: 0, dailyBestScore: 0, dailyDateKey: '', totalEscapes: 0, totalRuns: 0, unlockedBreeds: ['bramble', 'pippin'], unlockedFeats: [], selectedBreed: 'bramble' };
   try {
-    const raw = globalThis.localStorage?.getItem(storageKey);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw);
+    const raw = globalThis.localStorage?.getItem(key);
+    if (!raw) return def;
+    const p = JSON.parse(raw);
     return {
-      ...defaults,
-      ...parsed,
-      unlockedBreeds: Array.isArray(parsed.unlockedBreeds)
-        ? Array.from(new Set(['barnaby', 'pippin', ...parsed.unlockedBreeds]))
-        : defaults.unlockedBreeds,
-      unlockedFeats: Array.isArray(parsed.unlockedFeats) ? parsed.unlockedFeats : [],
+      ...def, ...p, selectedBreed: p.selectedBreed || 'bramble',
+      unlockedBreeds: Array.isArray(p.unlockedBreeds) ? Array.from(new Set(['bramble', 'pippin', ...p.unlockedBreeds])) : def.unlockedBreeds,
+      unlockedFeats: Array.isArray(p.unlockedFeats) ? p.unlockedFeats : [],
     };
-  } catch {
-    return defaults;
-  }
+  } catch { return def; }
 }
 
-export function saveProgressSnapshot(data, storageKey = 'pluck_bolt_hearth_hollow_v1') {
-  try {
-    globalThis.localStorage?.setItem(storageKey, JSON.stringify(data));
-    return true;
-  } catch {
-    return false;
-  }
+export function saveProgressSnapshot(data, key = 'pluck_bolt_hearth_hollow_v1') {
+  try { globalThis.localStorage?.setItem(key, JSON.stringify(data)); return true; } catch { return false; }
 }
 
 export function recordCompletedRun(progress, summary, dailyDateKey = '') {
@@ -45,16 +25,10 @@ export function recordCompletedRun(progress, summary, dailyDateKey = '') {
     unlockedFeats: Array.from(new Set([...(progress.unlockedFeats || []), ...(summary.newFeats || [])])),
     unlockedBreeds: Array.from(new Set([...(progress.unlockedBreeds || []), ...(summary.newBreeds || [])])),
   };
-
   if (dailyDateKey) {
-    if (next.dailyDateKey !== dailyDateKey) {
-      next.dailyDateKey = dailyDateKey;
-      next.dailyBestScore = summary.totalScore || 0;
-    } else {
-      next.dailyBestScore = Math.max(next.dailyBestScore || 0, summary.totalScore || 0);
-    }
+    next.dailyBestScore = next.dailyDateKey !== dailyDateKey ? (summary.totalScore || 0) : Math.max(next.dailyBestScore || 0, summary.totalScore || 0);
+    next.dailyDateKey = dailyDateKey;
   }
-
   saveProgressSnapshot(next);
   return next;
 }

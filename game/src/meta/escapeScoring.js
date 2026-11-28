@@ -1,14 +1,5 @@
 export function createScoreLedger() {
-  return {
-    distanceMeters: 0,
-    distancePoints: 0,
-    closeShaves: 0,
-    vaults: 0,
-    pranks: 0,
-    stageClears: 0,
-    escapeBonus: 0,
-    bonuses: 0,
-  };
+  return { distanceMeters: 0, distancePoints: 0, closeShaves: 0, vaults: 0, pranks: 0, stageClears: 0, escapeBonus: 0, bonuses: 0 };
 }
 
 export function recordScoreEvent(ledger, category, amount) {
@@ -28,22 +19,7 @@ export function computeRankGrade(totalScore, escaped) {
 }
 
 export function reconcileFinalScore(ledger, meters, escaped) {
-  ledger.distanceMeters = meters;
-  ledger.distancePoints = meters * 10;
-  const totalScore =
-    ledger.distancePoints +
-    ledger.closeShaves +
-    ledger.vaults +
-    ledger.pranks +
-    ledger.stageClears +
-    ledger.escapeBonus +
-    ledger.bonuses;
-
-  const rank = computeRankGrade(totalScore, escaped);
-  return {
-    ...ledger,
-    totalScore,
-    rank,
-    escaped,
-  };
+  ledger.distanceMeters = meters; ledger.distancePoints = meters * 10;
+  const totalScore = ledger.distancePoints + ledger.closeShaves + ledger.vaults + ledger.pranks + ledger.stageClears + ledger.escapeBonus + ledger.bonuses;
+  return { ...ledger, totalScore, rank: computeRankGrade(totalScore, escaped), escaped };
 }

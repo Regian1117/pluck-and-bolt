@@ -1,139 +1,58 @@
 :root {
   --cream: #F7EEDB;
   --parchment: #EFE0C1;
-  --ink: #1E1713;
+  --ink: #23140D;
   --pumpkin: #D95D24;
   --crimson: #B8292F;
   --sage: #4A6B49;
   --butter: #FFD87A;
-  --shadow: rgba(30, 23, 19, 0.28);
-  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --font-display: Georgia, "Palatino Linotype", serif;
   --font-ui: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #3B281E 0%, #1E1713 100%);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  user-select: none;
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #3B281E 0%, #23140D 100%);
+  color: var(--ink); font-family: var(--font-ui); font-variant-numeric: tabular-nums; user-select: none;
 }
-
-.stage-shell {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  overflow: hidden;
-}
-
+.stage-shell { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: hidden; }
 .canvas-frame {
-  position: relative;
-  width: min(100%, calc((100vh - 16px) * 1.6));
-  max-width: 1280px;
-  aspect-ratio: 16 / 10;
-  background: var(--cream);
-  border: 4px solid var(--ink);
-  border-radius: 14px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 0 3px var(--butter);
-  overflow: hidden;
+  position: relative; width: min(100%, calc((100vh - 16px) * 1.6)); max-width: 1280px; aspect-ratio: 16 / 10;
+  background: var(--cream); border: 4px solid var(--ink); border-radius: 14px;
+  box-shadow: 0 18px 42px rgba(0,0,0,0.55), 0 0 0 3px var(--butter); overflow: hidden;
 }
-
-#game-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
+#game-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.hud-root, .overlay-root { position: absolute; inset: 0; pointer-events: none; }
+.overlay-root.interactive, .hud-root .interactive { pointer-events: auto; }
+.fx { display: flex; align-items: center; }
+.fx-b { display: flex; align-items: center; justify-content: space-between; }
+.fc { display: flex; flex-direction: column; }
+.woodblock-hero {
+  font-family: var(--font-display); font-weight: 900; color: var(--cream); letter-spacing: 0.03em; line-height: 0.94;
+  -webkit-text-stroke: 3px var(--ink); text-shadow: 0 5px 0 var(--ink), 4px 6px 0 var(--pumpkin), -2px -2px 0 var(--ink);
 }
-
-.hud-root, .overlay-root {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.overlay-root.interactive, .hud-root .interactive {
-  pointer-events: auto;
-}
-
 .storybook-card {
   background: linear-gradient(180deg, var(--cream) 0%, var(--parchment) 100%);
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  box-shadow: 4px 5px 0 var(--ink);
-  color: var(--ink);
-  max-height: calc(100% - 24px);
-  overflow-y: auto;
+  border: 3px solid var(--ink); border-radius: 11px; box-shadow: 3px 4px 0 var(--ink); color: var(--ink);
 }
-
-.storybook-title {
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
-  color: var(--ink);
-}
-
+.storybook-title { font-family: var(--font-display); letter-spacing: 0.02em; color: var(--ink); }
 .storybook-btn {
-  appearance: none;
-  font-family: var(--font-ui);
-  font-weight: 700;
-  font-size: 14px;
-  padding: 8px 16px;
-  border: 2.5px solid var(--ink);
-  border-radius: 8px;
-  background: var(--butter);
-  color: var(--ink);
-  box-shadow: 2px 3px 0 var(--ink);
-  cursor: pointer;
-  transition: transform 80ms ease, background 120ms ease;
+  appearance: none; font-family: var(--font-ui); font-weight: 900; font-size: 13.5px;
+  padding: 6px 13px; border: 2.5px solid var(--ink); border-radius: 8px;
+  background: var(--butter); color: var(--ink); box-shadow: 2px 3px 0 var(--ink); cursor: pointer;
 }
-
-.storybook-btn:hover {
-  background: var(--pumpkin);
-  color: var(--cream);
+.storybook-btn:hover { background: var(--pumpkin); color: var(--cream); }
+.storybook-btn:active { transform: translate(2px, 2px); box-shadow: 0 1px 0 var(--ink); }
+.storybook-btn.primary { background: var(--pumpkin); color: var(--cream); }
+.storybook-btn.primary:hover { background: var(--crimson); }
+.hud-pill {
+  background: var(--cream); border: 2.5px solid var(--ink); border-radius: 8px;
+  padding: 3px 8px; font-size: 13px; font-weight: 900; color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
 }
-
-.storybook-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 1px 0 var(--ink);
-}
-
-.storybook-btn.primary {
-  background: var(--pumpkin);
-  color: var(--cream);
-}
-
-.storybook-btn.primary:hover {
-  background: var(--crimson);
-}
-
 .badge-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--cream);
-  font-size: 12px;
-  font-weight: 700;
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--cream); font-size: 11.5px; font-weight: 900;
 }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
+.kpi-tile { background: #23140D; color: #FFD87A; border: 2px solid #6B3E26; border-radius: 7px; padding: 4px 6px; text-align: center; font-size: 11px; font-weight: 900; }
+.stat-tile { background: var(--parchment); border: 2px solid var(--ink); border-radius: 7px; padding: 3px 5px; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }

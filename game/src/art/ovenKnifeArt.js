@@ -2,221 +2,104 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
   for (const s of stage.spills || []) {
     const x = s.x - camX;
     if (x < -120 || x > 1140) continue;
-    ctx.save();
-    ctx.fillStyle = '#9A5B25';
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(x, s.y, s.radius, s.radius * 0.44, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#FFD87A';
-    ctx.beginPath();
-    ctx.ellipse(x - 10, s.y - 4, s.radius * 0.25, s.radius * 0.1, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    ell(ctx, x, s.y, s.radius, s.radius * 0.44, '#9A5B25', 3);
+    ctx.fillStyle = '#FFD87A'; ctx.beginPath(); ctx.ellipse(x - 10, s.y - 4, s.radius * 0.25, s.radius * 0.1, -0.2, 0, Math.PI * 2); ctx.fill();
   }
 
   for (const c of stage.covers || []) {
     if (c.broken) continue;
     const x = c.x - camX;
-    if (x < -90 || x > 1110) continue;
-    ctx.save();
-    ctx.translate(x + (c.shakeTimer > 0 ? Math.sin(timeSec * 55) * 4 : 0), c.y);
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 3;
+    if (x < -100 || x > 1120) continue;
+    ctx.save(); ctx.translate(x + (c.shakeTimer > 0 ? Math.sin(timeSec * 55) * 4 : 0), c.y);
+    ctx.strokeStyle = '#23140D'; ctx.lineWidth = 3.2;
     if (c.kind === 'barrel') {
-      ctx.fillStyle = '#A05B32';
-      ctx.beginPath();
-      ctx.roundRect(-23, -27, 46, 50, 12);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#1E1713';
-      ctx.fillRect(-23, -13, 46, 4);
-      ctx.fillRect(-23, 7, 46, 4);
+      box(ctx, -28, -42, 56, 70, 14, '#A05B32');
+      ctx.fillStyle = '#23140D'; ctx.fillRect(-28, -22, 56, 5); ctx.fillRect(-28, 8, 56, 5);
     } else if (c.kind === 'spicesack') {
-      ctx.fillStyle = '#EFE0C1';
-      ctx.beginPath();
-      ctx.ellipse(0, -2, 25, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#B8292F';
-      ctx.fillRect(-10, -10, 20, 12);
+      ell(ctx, 0, -10, 30, 28, '#EFE0C1', 3.2);
+      ctx.fillStyle = '#B8292F'; ctx.fillRect(-12, -18, 24, 14);
     } else {
-      ctx.fillStyle = '#E5B24A';
-      ctx.beginPath();
-      ctx.roundRect(-28, -22, 56, 38, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#B8292F';
-      ctx.beginPath();
-      ctx.moveTo(-12, -22);
-      ctx.lineTo(-12, 16);
-      ctx.moveTo(12, -22);
-      ctx.lineTo(12, 16);
-      ctx.stroke();
+      box(ctx, -34, -30, 68, 48, 8, '#E5B24A');
+      ctx.strokeStyle = '#B8292F'; ctx.beginPath(); ctx.moveTo(-14, -30); ctx.lineTo(-14, 18); ctx.moveTo(14, -30); ctx.lineTo(14, 18); ctx.stroke();
     }
     ctx.restore();
   }
 
   for (const oven of stage.ovens || []) {
     const x = oven.x - camX;
-    if (x < -140 || x > 1160) continue;
-    ctx.save();
-    ctx.translate(x, oven.y);
-
+    if (x < -180 || x > 1200) continue;
+    ctx.save(); ctx.translate(x, oven.y);
     if (oven.state === 'PREHEAT' || oven.state === 'ROASTING') {
-      ctx.fillStyle = oven.state === 'ROASTING' ? 'rgba(255, 102, 16, 0.48)' : 'rgba(217, 93, 36, 0.30)';
-      ctx.strokeStyle = oven.state === 'ROASTING' ? '#B8292F' : '#D95D24';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 22, oven.heatRadius * 0.68, oven.heatRadius * 0.44, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = oven.state === 'ROASTING' ? 'rgba(255,104,20,0.44)' : 'rgba(217,93,36,0.28)';
+      ctx.strokeStyle = oven.state === 'ROASTING' ? '#B8292F' : '#D95D24'; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(-58, 18); ctx.lineTo(-112, 66); ctx.lineTo(112, 66); ctx.lineTo(58, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-
-    // Chimney flue + simmering copper pot
-    ctx.fillStyle = '#3B302C';
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 2.8;
-    ctx.fillRect(-26, -58, 14, 24);
-    ctx.strokeRect(-26, -58, 14, 24);
-    ctx.fillStyle = '#C96E36';
-    ctx.beginPath();
-    ctx.roundRect(6, -50, 22, 14, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    // Cast-iron stove body
-    ctx.fillStyle = '#2B2320';
-    ctx.beginPath();
-    ctx.roundRect(-38, -38, 76, 60, 7);
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing ember grate + iron bars + brass latch
-    ctx.fillStyle = oven.state === 'ROASTING' ? '#FF7A1A' : oven.state === 'PREHEAT' ? '#D95D24' : '#4A3A34';
-    ctx.beginPath();
-    ctx.roundRect(-26, -12, 52, 28, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-10, -12);
-    ctx.lineTo(-10, 16);
-    ctx.moveTo(8, -12);
-    ctx.lineTo(8, 16);
-    ctx.stroke();
-    ctx.fillStyle = '#FFD87A';
-    ctx.fillRect(28, -2, 6, 12);
-
-    // 425F brass dial plate
-    ctx.beginPath();
-    ctx.roundRect(-22, -33, 44, 15, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#1E1713';
-    ctx.font = '900 11px "Trebuchet MS", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('425F', 0, -22);
-
-    // Heat shimmer waves when roasting
+    ctx.strokeStyle = '#23140D'; ctx.lineWidth = 3.2;
+    ctx.fillStyle = '#3B302C'; ctx.fillRect(-46, -162, 24, 62); ctx.strokeRect(-46, -162, 24, 62);
+    box(ctx, 8, -126, 36, 26, 6, '#C96E36');
+    box(ctx, -60, -102, 120, 122, 10, '#2D2421');
+    box(ctx, -44, -48, 88, 56, 6, oven.state === 'ROASTING' ? '#B8292F' : '#4A3A34');
+    if (oven.state === 'ROASTING' || oven.state === 'PREHEAT') {
+      ctx.fillStyle = '#FF7A1A'; ctx.beginPath(); ctx.roundRect(-38, -40, 76, 46, 4); ctx.fill();
+      ctx.fillStyle = '#FFD87A';
+      ctx.beginPath(); ctx.moveTo(-28, 4); ctx.lineTo(-14, -28); ctx.lineTo(0, 4); ctx.lineTo(16, -32); ctx.lineTo(30, 4); ctx.closePath(); ctx.fill();
+    }
+    ell(ctx, 0, -76, 22, 18, '#FFD87A', 2.8);
+    ctx.fillStyle = '#23140D'; ctx.font = '900 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('425F', 0, -72);
     if (oven.state === 'ROASTING') {
-      ctx.strokeStyle = '#FF7A1A';
-      ctx.lineWidth = 2;
-      for (let w = -1; w <= 1; w += 1) {
-        const waveX = w * 14;
-        const shift = Math.sin(timeSec * 10 + w) * 3;
-        ctx.beginPath();
-        ctx.moveTo(waveX, -52);
-        ctx.quadraticCurveTo(waveX + 5 + shift, -62, waveX, -72);
-        ctx.stroke();
-      }
+      box(ctx, -50, -188, 100, 22, 6, '#B8292F');
+      ctx.fillStyle = '#F7EEDB'; ctx.font = '900 12px "Trebuchet MS", sans-serif'; ctx.fillText('OVEN BLAST!', 0, -173);
     }
     ctx.restore();
   }
 
   for (const k of stage.knives || []) {
     const x = k.x - camX;
-    if (x < -140 || x > 1160) continue;
+    if (x < -160 || x > 1180) continue;
     ctx.save();
-    // High-contrast crimson/amber knife sweep danger arc
-    ctx.fillStyle = 'rgba(184, 41, 47, 0.16)';
-    ctx.beginPath();
-    ctx.moveTo(x, k.y);
-    ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#B8292F';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52);
-    ctx.stroke();
-    ctx.strokeStyle = '#D95D24';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(x, k.y, k.sweepRadius - 5, (k.sweepRadius - 5) * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52);
-    ctx.stroke();
+    ctx.fillStyle = 'rgba(184,41,47,0.14)';
+    ctx.beginPath(); ctx.moveTo(x, k.y); ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#B8292F'; ctx.lineWidth = 5; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle = '#D95D24'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(x, k.y, k.sweepRadius - 5, (k.sweepRadius - 5) * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52); ctx.stroke();
+    ell(ctx, x, k.y, 9, 9, '#6B3E26', 2.5);
 
-    const bx = k.bladeX - camX;
-    const by = k.bladeY;
-    ctx.translate(bx, by);
-    ctx.rotate(k.angle + Math.PI * 0.5);
-    ctx.fillStyle = '#DDE3E8';
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.moveTo(-7, 14);
-    ctx.quadraticCurveTo(-8, -14, 0, -34);
-    ctx.quadraticCurveTo(13, -10, 11, 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // Steel specular glint
-    ctx.strokeStyle = '#F7EEDB';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-2, -22);
-    ctx.lineTo(-2, 6);
-    ctx.stroke();
-    // Walnut handle + brass bolster
-    ctx.fillStyle = '#FFD87A';
-    ctx.strokeStyle = '#1E1713';
-    ctx.fillRect(-5, 13, 14, 4);
-    ctx.fillStyle = '#6B3E26';
-    ctx.fillRect(-4, 17, 9, 15);
-    ctx.strokeRect(-4, 17, 9, 15);
+    ctx.translate(k.bladeX - camX, k.bladeY); ctx.rotate(k.angle + Math.PI * 0.5); ctx.scale(1.9, 1.9);
+    ctx.fillStyle = '#DDE3E8'; ctx.strokeStyle = '#23140D'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-8, 16); ctx.quadraticCurveTo(-9, -16, 0, -40); ctx.quadraticCurveTo(14, -12, 12, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(-2, -26); ctx.lineTo(-2, 8); ctx.stroke();
+    ctx.fillStyle = '#FFD87A'; ctx.fillRect(-5, 15, 14, 4);
+    ctx.fillStyle = '#5A2D18'; ctx.fillRect(-4, 19, 9, 16); ctx.strokeRect(-4, 19, 9, 16);
+    ctx.fillStyle = '#FFD87A'; ctx.fillRect(-1, 22, 3, 3); ctx.fillRect(-1, 29, 3, 3);
     ctx.restore();
+  }
+  for (const k of stage.knives || []) {
+    const x = k.x - camX;
+    if (x >= -160 && x <= 1180 && k.sweepRadius >= 80 && (k.telegraphing || k.activeSwing)) {
+      ctx.save(); ctx.strokeStyle = '#23140D'; ctx.lineWidth = 2.2;
+      box(ctx, x - 42, k.y - 26, 84, 20, 6, '#FFD87A');
+      ctx.fillStyle = '#23140D'; ctx.font = '900 11px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`KNIFE ${Math.max(0.1, k.period * 0.72 - k.phase).toFixed(1)}s`, x, k.y - 12); ctx.restore();
+    }
   }
 
   for (const jar of fallingJars) {
     const x = jar.x - camX;
-    ctx.save();
-    ctx.strokeStyle = '#B8292F';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(x, jar.y, 26, 12, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = jar.spice === 'pepper' ? '#B8292F' : '#F7EEDB';
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(x - 10, jar.y - jar.z - 14, 20, 26, 5);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    ell(ctx, x, jar.y, 28, 13, 'transparent', 2.5, '#B8292F');
+    ctx.strokeStyle = '#23140D'; ctx.lineWidth = 2.8;
+    box(ctx, x - 12, jar.y - jar.z - 16, 24, 30, 5, jar.spice === 'pepper' ? '#B8292F' : '#F7EEDB');
   }
-
   for (const c of clouds) {
-    const x = c.x - camX;
-    ctx.save();
-    ctx.globalAlpha = Math.min(0.65, c.ttl * 0.3);
-    ctx.fillStyle = c.type === 'pepper' ? '#D95D24' : '#F7EEDB';
-    ctx.strokeStyle = '#1E1713';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, c.y - 12, c.radius * 0.68, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.save(); ctx.globalAlpha = Math.min(0.65, c.ttl * 0.3);
+    ell(ctx, c.x - camX, c.y - 14, c.radius * 0.72, c.radius * 0.72, c.type === 'pepper' ? '#D95D24' : '#F7EEDB', 2.5);
     ctx.restore();
   }
+}
+
+function box(ctx, x, y, w, h, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke(); }
+function ell(ctx, x, y, rx, ry, fill, lw = 2.5, stroke = '#23140D') {
+  ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  if (fill !== 'transparent') { ctx.fillStyle = fill; ctx.fill(); } ctx.stroke();
 }

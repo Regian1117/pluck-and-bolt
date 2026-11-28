@@ -1,63 +1,31 @@
-export function updateFlutterJumpVault(turkey, input, stats, tuning, dt) {
-  const GRAVITY = 1120;
+export function updateFlutterJumpVault(t, input, stats, tuning, dt) {
+  const G = 1120;
   let jumpedNow = false;
+  if (t.hidingIn) { t.z = 0; t.vz = 0; t.grounded = true; t.fluttering = false; return { jumpedNow: false, landedNow: false }; }
 
-  if (turkey.hidingIn) {
-    turkey.z = 0;
-    turkey.vz = 0;
-    turkey.grounded = true;
-    turkey.fluttering = false;
-    return { jumpedNow: false, landedNow: false };
+  t.jumpBufferTimer = input.jumpPressed ? tuning.jumpBufferSec : Math.max(0, t.jumpBufferTimer - dt);
+  t.coyoteTimer = t.grounded ? tuning.coyoteTimeSec : Math.max(0, t.coyoteTimer - dt);
+
+  if (t.jumpBufferTimer > 0 && t.coyoteTimer > 0) {
+    t.vz = stats.jumpVelocity; t.grounded = false; t.coyoteTimer = 0; t.jumpBufferTimer = 0;
+    t.squashX = 0.84; t.squashY = 1.22; jumpedNow = true;
+  } else if (input.jumpPressed && !t.grounded && t.airFlapsUsed < t.maxAirFlaps) {
+    t.vz = Math.max(t.vz, stats.jumpVelocity * 0.72); t.airFlapsUsed += 1;
+    t.squashX = 0.88; t.squashY = 1.18; jumpedNow = true;
   }
 
-  if (input.jumpPressed) turkey.jumpBufferTimer = tuning.jumpBufferSec;
-  else turkey.jumpBufferTimer = Math.max(0, turkey.jumpBufferTimer - dt);
-
-  if (turkey.grounded) turkey.coyoteTimer = tuning.coyoteTimeSec;
-  else turkey.coyoteTimer = Math.max(0, turkey.coyoteTimer - dt);
-
-  if (turkey.jumpBufferTimer > 0 && turkey.coyoteTimer > 0) {
-    turkey.vz = stats.jumpVelocity;
-    turkey.grounded = false;
-    turkey.coyoteTimer = 0;
-    turkey.jumpBufferTimer = 0;
-    turkey.squashX = 0.84;
-    turkey.squashY = 1.22;
-    jumpedNow = true;
-  } else if (input.jumpPressed && !turkey.grounded && turkey.airFlapsUsed < turkey.maxAirFlaps) {
-    turkey.vz = Math.max(turkey.vz, stats.jumpVelocity * 0.72);
-    turkey.airFlapsUsed += 1;
-    turkey.squashX = 0.88;
-    turkey.squashY = 1.18;
-    jumpedNow = true;
-  }
-
-  turkey.fluttering = !turkey.grounded && input.jumpHeld && turkey.vz < 45;
-  const grav = turkey.fluttering ? GRAVITY * stats.flutterGravityMult : GRAVITY;
-  turkey.vz -= grav * dt;
-  turkey.z += turkey.vz * dt;
+  t.fluttering = !t.grounded && input.jumpHeld && t.vz < 45;
+  t.vz -= (t.fluttering ? G * stats.flutterGravityMult : G) * dt;
+  t.z += t.vz * dt;
 
   let landedNow = false;
-  if (turkey.z <= 0) {
-    if (!turkey.grounded && turkey.vz < -120) {
-      turkey.squashX = 1.22;
-      turkey.squashY = 0.80;
-      landedNow = true;
-    }
-    turkey.z = 0;
-    turkey.vz = 0;
-    turkey.grounded = true;
-    turkey.fluttering = false;
-    turkey.airFlapsUsed = 0;
+  if (t.z <= 0) {
+    if (!t.grounded && t.vz < -120) { t.squashX = 1.22; t.squashY = 0.80; landedNow = true; }
+    t.z = 0; t.vz = 0; t.grounded = true; t.fluttering = false; t.airFlapsUsed = 0;
   }
-
   return { jumpedNow, landedNow };
 }
 
-export function triggerVaultBoost(turkey, boostVelocity = 290) {
-  turkey.vz = Math.max(turkey.vz, boostVelocity);
-  turkey.grounded = false;
-  turkey.vaultTimer = 0.75;
-  turkey.squashX = 0.85;
-  turkey.squashY = 1.20;
+export function triggerVaultBoost(t, boost = 290) {
+  t.vz = Math.max(t.vz, boost); t.grounded = false; t.vaultTimer = 0.75; t.squashX = 0.85; t.squashY = 1.20;
 }
