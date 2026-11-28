@@ -21,9 +21,8 @@ export function renderHideoutShopScreen(root, offer, vm, callbacks) {
           <span style="background:#1E1713;color:#FFD87A;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:900;">[${idx + 1}] ${perk.category.toUpperCase()}</span>
           ${picked ? '<span style="color:#B8292F;font-weight:900;font-size:13px;">EQUIPPED</span>' : ''}
         </div>
-        <div style="font-family:var(--font-display);font-size:21px;font-weight:900;color:#1E1713;margin-bottom:6px;">${perk.name}</div>
-        <div style="font-size:16px;font-weight:900;color:#B8292F;line-height:1.2;margin-bottom:6px;">${headline}</div>
-        <div style="font-size:13px;font-weight:800;line-height:1.3;color:#1E1713;">${perk.desc}</div>
+        <div style="font-family:var(--font-display);font-size:22px;font-weight:900;color:#1E1713;margin-bottom:8px;">${perk.name}</div>
+        <div style="font-size:18px;font-weight:900;color:#1E1713;line-height:1.25;">${headline}</div>
       </button>
     `;
   }).join('');

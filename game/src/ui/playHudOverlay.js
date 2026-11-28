@@ -4,18 +4,21 @@ export function renderPlayHudOverlay(root, vm, callbacks) {
   const staminaPct = Math.round(Math.max(0, Math.min(100, vm.staminaRatio * 100)));
 
   const decisionHtml = vm.decision ? `
-    <div class="interactive" style="position:absolute;top:56px;right:14px;width:258px;background:#F7EEDB;border:3px solid #1E1713;border-radius:10px;padding:7px 9px;box-shadow:3px 4px 0 #1E1713;">
-      <div style="font-size:12px;font-weight:900;color:#B8292F;margin-bottom:4px;">DECISION [1/2]: ${vm.decision.prompt}</div>
-      <div style="display:flex;flex-direction:column;gap:4px;">
-        <button data-choice="1" class="storybook-btn" style="font-size:11.5px;padding:4px 8px;text-align:left;font-weight:900;">[1] ${vm.decision.option1.label}</button>
-        <button data-choice="2" class="storybook-btn primary" style="font-size:11.5px;padding:4px 8px;text-align:left;font-weight:900;">[2] ${vm.decision.option2.label}</button>
+    <div class="interactive" style="position:absolute;top:66px;right:14px;width:274px;background:#F7EEDB;border:3px solid #1E1713;border-radius:10px;padding:8px 10px;box-shadow:3px 4px 0 #1E1713;">
+      <div style="font-size:12.5px;font-weight:900;color:#B8292F;margin-bottom:5px;">DECISION [1/2]: ${vm.decision.prompt}</div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <button data-choice="1" class="storybook-btn" style="font-size:12.5px;padding:5px 9px;text-align:left;font-weight:900;color:#1E1713;background:#FFD87A;">[1] ${vm.decision.option1.label}</button>
+        <button data-choice="2" class="storybook-btn" style="font-size:12.5px;padding:5px 9px;text-align:left;font-weight:900;color:#1E1713;background:#FF9E57;">[2] ${vm.decision.option2.label}</button>
       </div>
     </div>
   ` : '';
 
-  const crisisPill = vm.activeCrisis ? `
+  const crisisLabel = vm.activeCrisis
+    ? (vm.activeCrisis.title === 'OVEN PREHEAT 425' ? 'CRISIS: OVEN BLITZ' : `CRISIS: ${vm.activeCrisis.title}`)
+    : '';
+  const crisisPill = crisisLabel ? `
     <div style="background:#B8292F;color:#F7EEDB;border:2.5px solid #1E1713;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:900;box-shadow:2px 2px 0 #1E1713;">
-      ${vm.activeCrisis.title}
+      ${crisisLabel}
     </div>
   ` : '';
 

@@ -26,7 +26,7 @@ export function renderTitleCampaignScreen(root, model, callbacks) {
           <span class="badge-pill" style="background:#FFD87A;font-size:13px;font-weight:900;">BEST: ${model.bestScore.toLocaleString()}</span>
           <div>
             <h1 class="storybook-title" style="font-size:34px;font-weight:900;line-height:1.02;color:#1E1713;">PLUCK &amp; BOLT</h1>
-            <div style="font-size:15px;font-weight:900;letter-spacing:0.08em;color:#B8292F;">ESCAPE FROM HEARTH HOLLOW</div>
+            <div style="font-size:17px;font-weight:900;letter-spacing:0.07em;color:#B8292F;">ESCAPE FROM HEARTH HOLLOW</div>
           </div>
           <span class="badge-pill" style="background:#EFE0C1;font-size:13px;font-weight:900;">FEATS ${model.unlockedFeatsCount}/20</span>
         </div>
@@ -40,7 +40,7 @@ export function renderTitleCampaignScreen(root, model, callbacks) {
       <div class="storybook-card" style="padding:12px 18px;display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;gap:10px;">${breedCards}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="font-size:12.5px;font-weight:900;color:#1E1713;">
+          <div style="font-size:13.5px;font-weight:900;color:#1E1713;">
             WASD MOVE &middot; SPACE FLUTTER/VAULT &middot; SHIFT SPRINT &middot; E HIDE &middot; CLICK DECOY
           </div>
           <div style="display:flex;align-items:center;gap:8px;">

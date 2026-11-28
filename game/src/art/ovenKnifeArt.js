@@ -66,11 +66,11 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
     ctx.translate(x, oven.y);
 
     if (oven.state === 'PREHEAT' || oven.state === 'ROASTING') {
-      ctx.fillStyle = oven.state === 'ROASTING' ? 'rgba(255, 122, 26, 0.34)' : 'rgba(255, 216, 122, 0.24)';
+      ctx.fillStyle = oven.state === 'ROASTING' ? 'rgba(255, 102, 16, 0.48)' : 'rgba(217, 93, 36, 0.30)';
       ctx.strokeStyle = oven.state === 'ROASTING' ? '#B8292F' : '#D95D24';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.ellipse(0, 22, oven.heatRadius * 0.65, oven.heatRadius * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 22, oven.heatRadius * 0.68, oven.heatRadius * 0.44, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -139,11 +139,22 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
     const x = k.x - camX;
     if (x < -140 || x > 1160) continue;
     ctx.save();
-    // Clean curved slash arc only (no stray circle decals)
-    ctx.strokeStyle = k.activeSwing ? 'rgba(255, 216, 122, 0.78)' : 'rgba(184, 41, 47, 0.50)';
-    ctx.lineWidth = k.activeSwing ? 4 : 2.5;
+    // High-contrast crimson/amber knife sweep danger arc
+    ctx.fillStyle = 'rgba(184, 41, 47, 0.16)';
+    ctx.beginPath();
+    ctx.moveTo(x, k.y);
+    ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#B8292F';
+    ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52);
+    ctx.stroke();
+    ctx.strokeStyle = '#D95D24';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(x, k.y, k.sweepRadius - 5, (k.sweepRadius - 5) * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52);
     ctx.stroke();
 
     const bx = k.bladeX - camX;

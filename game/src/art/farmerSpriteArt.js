@@ -154,13 +154,13 @@ export function drawFarmerSprite(ctx, farmer, camX, timeSec, turkey = null) {
     ctx.strokeStyle = '#1E1713';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(fx - w / 2, fy - 98, w, 22, 6);
+    ctx.roundRect(fx - w / 2, fy - 110, w, 22, 6);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = fg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, fx, fy - 87);
+    ctx.fillText(label, fx, fy - 99);
     ctx.restore();
   }
 }

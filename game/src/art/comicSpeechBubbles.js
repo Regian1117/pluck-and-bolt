@@ -2,7 +2,7 @@ export function drawComicSpeechBubbles(ctx, barks, callouts, turkey, farmer, cam
   for (const bark of barks.active || []) {
     const isJed = bark.speaker === 'jed';
     const anchorX = (isJed ? farmer.x : turkey.x) - camX;
-    const anchorY = isJed ? farmer.y - 108 : turkey.y - turkey.z - 64;
+    const anchorY = isJed ? farmer.y - 122 : turkey.y - turkey.z - 64;
     const drawX = Math.max(125, Math.min(895, anchorX));
     const drawY = Math.max(88, anchorY);
 

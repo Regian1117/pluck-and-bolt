@@ -134,7 +134,7 @@ export function drawStageBackdrop(ctx, stage, camX, timeSec) {
     }
   }
 
-  // Glowing Freedom Gate arch in Stage 4
+  // Glowing Freedom Gate arch in Stage 4 (cleanly below wall baseboard)
   if (stage.freedomGateX) {
     const gx = stage.freedomGateX - camX;
     if (gx > -120 && gx < 1140) {
@@ -143,19 +143,19 @@ export function drawStageBackdrop(ctx, stage, camX, timeSec) {
       ctx.strokeStyle = '#1E1713';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(gx - 34, 185, 68, 355, [28, 28, 8, 8]);
+      ctx.roundRect(gx - 34, 214, 68, 326, [26, 26, 8, 8]);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#4A6B49';
       ctx.beginPath();
-      ctx.roundRect(gx - 22, 224, 44, 304, [20, 20, 4, 4]);
+      ctx.roundRect(gx - 22, 252, 44, 276, [18, 18, 4, 4]);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#1E1713';
       ctx.font = '900 12px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('FREEDOM', gx, 204);
-      ctx.fillText('EXIT ->', gx, 218);
+      ctx.fillText('FREEDOM', gx, 232);
+      ctx.fillText('EXIT ->', gx, 246);
       ctx.restore();
     }
   }

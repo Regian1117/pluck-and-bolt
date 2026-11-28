@@ -45,22 +45,39 @@ export function renderEndgameScreen(root, summary, callbacks) {
          <text x="20" y="81" font-size="11" font-weight="900" fill="#B8292F">OUT OF THE STOCKPOT!</text>
        </svg>`;
 
+  const altOutcomeCard = escaped
+    ? `<div style="background:#EFE0C1;border:2.5px solid #1E1713;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px;">
+         <svg viewBox="0 0 96 54" width="96" height="54" aria-hidden="true">
+           <rect x="2" y="2" width="92" height="50" rx="7" fill="#F7EEDB" stroke="#1E1713" stroke-width="2.5"/>
+           <rect x="26" y="24" width="44" height="22" rx="6" fill="#C96E36" stroke="#1E1713" stroke-width="2.5"/>
+           <circle cx="48" cy="17" r="8" fill="#D95D24" stroke="#1E1713" stroke-width="2"/>
+           <polygon points="56,15 64,17 56,19" fill="#FFD87A" stroke="#1E1713" stroke-width="1.5"/>
+           <circle cx="15" cy="24" r="6" fill="#F2C6A0" stroke="#1E1713" stroke-width="2"/>
+           <rect x="9" y="30" width="12" height="16" rx="3" fill="#3B5C7A" stroke="#1E1713" stroke-width="2"/>
+         </svg>
+         <div style="flex:1;min-width:0;">
+           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+             <span style="background:#B8292F;color:#F7EEDB;padding:1px 7px;border:2px solid #1E1713;border-radius:5px;font-size:12px;font-weight:900;">CAUGHT!</span>
+             <span style="font-size:12px;font-weight:900;color:#1E1713;">ROASTER POT &middot; RESTART [R]</span>
+           </div>
+           <div style="font-size:12px;font-weight:800;color:#6B3E26;margin-top:3px;">Lose 3 feathers and Jed pots Barnaby — instant RUN AGAIN!</div>
+         </div>
+       </div>`
+    : `<div style="background:#EFE0C1;border:2.5px solid #1E1713;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px;">
+         <div style="flex:1;font-size:12.5px;font-weight:900;color:#4A6B49;">ESCAPED! MODE: REACH 600m FREEDOM GATE FOR S-RANK BONUS!</div>
+       </div>`;
+
   root.innerHTML = `
-    <div style="height:100%;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(30,23,19,0.52);">
-      <div class="storybook-card" style="width:100%;max-width:936px;padding:20px 26px;display:flex;flex-direction:column;gap:14px;">
+    <div style="height:100%;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,23,19,0.52);">
+      <div class="storybook-card" style="width:100%;max-width:936px;padding:16px 24px;display:flex;flex-direction:column;gap:11px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
           <div style="display:flex;align-items:center;gap:14px;">
             ${sceneArt}
             <div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="background:${bannerColor};color:#F7EEDB;padding:3px 10px;border:2px solid #1E1713;border-radius:6px;font-size:12px;font-weight:900;">
-                  ${summary.meters}/600m &middot; SEED ${summary.seed} &middot; ${summary.breedName.toUpperCase()}
-                </span>
-                <span style="background:#EFE0C1;color:#1E1713;padding:3px 8px;border:2px solid #1E1713;border-radius:6px;font-size:11px;font-weight:900;">
-                  ESCAPED &amp; CAUGHT MODES READY
-                </span>
-              </div>
-              <h2 class="storybook-title" style="font-size:30px;font-weight:900;margin-top:4px;">${titleText}</h2>
+              <span style="background:${bannerColor};color:#F7EEDB;padding:3px 10px;border:2px solid #1E1713;border-radius:6px;font-size:12px;font-weight:900;display:inline-block;">
+                ${summary.meters}/600m &middot; SEED ${summary.seed} &middot; ${summary.breedName.toUpperCase()}
+              </span>
+              <h2 class="storybook-title" style="font-size:29px;font-weight:900;margin-top:4px;">${titleText}</h2>
             </div>
           </div>
 
@@ -76,18 +93,21 @@ export function renderEndgameScreen(root, summary, callbacks) {
         </div>
 
         <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start;">
-          <div style="background:#EFE0C1;border:2.5px solid #1E1713;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;">
-            <div style="font-size:13px;font-weight:900;color:#1E1713;">RECONCILED SCORE LEDGER</div>
-            ${rowsHtml}
-            <div style="display:grid;grid-template-columns:126px 1fr 72px;align-items:center;gap:8px;font-size:13px;font-weight:900;border-top:2px dashed #1E1713;padding-top:6px;">
-              <span>ESCAPE BONUS</span>
-              <span></span>
-              <span style="text-align:right;">${summary.escapeBonus.toLocaleString()}</span>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:#EFE0C1;border:2.5px solid #1E1713;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:13px;font-weight:900;color:#1E1713;">RECONCILED SCORE LEDGER</div>
+              ${rowsHtml}
+              <div style="display:grid;grid-template-columns:126px 1fr 72px;align-items:center;gap:8px;font-size:13px;font-weight:900;border-top:2px dashed #1E1713;padding-top:5px;">
+                <span>ESCAPE BONUS</span>
+                <span></span>
+                <span style="text-align:right;">${summary.escapeBonus.toLocaleString()}</span>
+              </div>
             </div>
+            ${altOutcomeCard}
           </div>
 
           <div style="display:flex;flex-direction:column;gap:9px;">
-            <canvas id="telemetry-chart-canvas" width="390" height="150" style="width:100%;height:auto;border-radius:8px;"></canvas>
+            <canvas id="telemetry-chart-canvas" width="390" height="148" style="width:100%;height:auto;border-radius:8px;"></canvas>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">${featsHtml}</div>
           </div>
         </div>
