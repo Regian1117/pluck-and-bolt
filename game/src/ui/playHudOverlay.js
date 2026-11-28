@@ -1,16 +1,15 @@
 export function renderPlayHudOverlay(root, vm, callbacks) {
   root.className = 'hud-root';
   const names = ['FARMYARD', 'BARN', 'CELLAR', 'PANTRY', 'KITCHEN'];
-  const sCode = ['F', 'B', 'C', 'P', 'K'];
   const bar = (pct, col, w) => `<div style="width:${w}px;height:9px;background:#EFE0C1;border:2px solid #23140D;border-radius:4px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${col};"></div></div>`;
   const feathers = Array.from({ length: vm.maxFeathers }, (_, i) => `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><ellipse cx="6" cy="7" rx="4" ry="6" fill="${i < vm.feathers ? '#D95D24' : '#DFD2B8'}" stroke="#23140D" stroke-width="1.6"/></svg>`).join('');
   const jedSvg = `<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6" fill="#F2C6A0" stroke="#23140D" stroke-width="1.5"/><path d="M5 12a5 5 0 0 0 10 0" fill="#6B3E26"/><ellipse cx="10" cy="6" rx="9" ry="2.8" fill="#FFD87A" stroke="#23140D" stroke-width="1.5"/></svg>`;
   const aiPills = ['PATROL', 'SUSPICIOUS', 'CHASING', 'SEARCHING', 'CORNERING'].map((s) => `<span style="padding:1px 5px;border-radius:4px;border:1.5px solid #23140D;background:${s === vm.farmerAiState ? '#B8292F' : '#EFE0C1'};color:${s === vm.farmerAiState ? '#F7EEDB' : '#23140D'};font-size:10px;font-weight:900;">${s}</span>`).join('');
-  const route = sCode.map((c, i) => `<span style="font-size:10px;font-weight:900;color:${i === vm.stageIndex ? '#B8292F' : i < vm.stageIndex ? '#4A6B49' : '#6B3E26'};">${c}</span>`).join('&rarr;');
-  const goalsHtml = (vm.goals || [{ ok: true, text: 'Vault 425F' }, { ok: true, text: '2 Shaves' }, { ok: false, text: 'Freedom Door' }])
-    .map((g) => `<div style="font-size:10px;font-weight:900;line-height:1.25;color:${g.ok ? '#4A6B49' : '#23140D'};">[${g.ok ? '&check;' : ' '}] ${g.text}</div>`).join('');
-  const dec = vm.decision ? `<div class="fx" style="gap:4px;margin-top:4px;"><button data-choice="1" class="storybook-btn" style="flex:1;font-size:9.5px;padding:3px 4px;">[1] BARREL (+3s)</button><button data-choice="2" class="storybook-btn" style="flex:1;font-size:9.5px;padding:3px 4px;background:#FF9E57;">[2] VAULT (+800)</button></div>` : '';
-  const tag = (txt, bg, col = '#F7EEDB') => `<span style="padding:1px 5px;border:1.5px solid #23140D;border-radius:4px;background:${bg};color:${col};font-size:9.5px;">${txt}</span>`;
+  const route = ['F', 'B', 'C', 'P', 'K'].map((c, i) => `<span style="font-size:10px;font-weight:900;color:${i === vm.stageIndex ? '#B8292F' : i < vm.stageIndex ? '#4A6B49' : '#6B3E26'};">${c}</span>`).join('&rarr;');
+  const d = vm.decision;
+  const c1 = d ? d.option1.label : 'VAULT 425°F OVEN · +800 (HIGH RISK)';
+  const c2 = d ? d.option2.label : 'BARREL STEALTH · SAFE (+3s)';
+  const choiceBox = d ? `<div class="fc" style="gap:3px;margin-bottom:3px;"><button data-choice="1" class="storybook-btn" style="font-size:10px;padding:3px 6px;text-align:left;background:#FF9E57;">[1] ${c1}</button><button data-choice="2" class="storybook-btn" style="font-size:10px;padding:3px 6px;text-align:left;">[2] ${c2}</button></div>` : '';
   const jedBarkBox = vm.jedBark ? `<div class="hud-pill fx" style="position:absolute;left:10px;bottom:34px;gap:6px;padding:4px 9px;font-size:11.5px;">${jedSvg}<span>"${vm.jedBark}"</span></div>` : '';
 
   root.innerHTML = `
@@ -30,16 +29,10 @@ export function renderPlayHudOverlay(root, vm, callbacks) {
     <div class="hud-pill fx" style="position:absolute;top:41px;left:10px;gap:4px;padding:3px 7px;">
       ${jedSvg}<span style="font-size:11px;">FARMER JED</span>${aiPills}<span style="font-size:10.5px;color:#B8292F;">${vm.farmerDistM}m BEHIND &middot; LUNGE IN ${vm.lungeInSec || '1.4'}s${vm.farmerSeesYou ? ' &middot; SEES YOU!' : ''}</span>
     </div>
-    <div class="storybook-card" style="position:absolute;top:73px;left:10px;width:144px;padding:4px 7px;">
-      <div class="fx-b" style="font-size:10.5px;font-weight:900;color:#B8292F;margin-bottom:2px;"><span>GOALS ${vm.goalsDone || 2}/3</span><span style="background:#FFD87A;color:#23140D;padding:0 4px;border:1.5px solid #23140D;border-radius:4px;">x${vm.streak}</span></div>${goalsHtml}
-    </div>
-    <div class="interactive storybook-card" style="position:absolute;top:41px;right:10px;width:222px;padding:5px 8px;">
-      <div style="background:#FFD87A;border:2px solid #23140D;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:900;margin-bottom:3px;">ESCAPE MOVES</div>
-      <div class="fc" style="gap:2.5px;font-size:10px;font-weight:900;">
-        <div class="fx-b"><span>[SPACE] VAULT OVEN</span>${tag('SAFE', '#4A6B49')}</div>
-        <div class="fx-b"><span>[E] BARREL DIVE</span>${tag('15% RISK', '#D95D24')}</div>
-        <div class="fx-b"><span>[CLICK] DECOY</span>${tag('LURES 2.5s', '#FFD87A', '#23140D')}</div>
-      </div>${dec}
+    <div class="interactive storybook-card" style="position:absolute;top:41px;right:10px;width:262px;padding:5px 8px;">
+      <div style="background:#FFD87A;border:2px solid #23140D;border-radius:5px;padding:1px 6px;font-size:11.5px;font-weight:900;margin-bottom:3px;">ROUTE CHOICE</div>
+      ${choiceBox}
+      <div style="font-size:9.5px;font-weight:900;color:#6B3E26;">[SPACE] FLUTTER &middot; [E] HIDE &middot; [CLICK] DECOY</div>
     </div>
     ${jedBarkBox}
     <div class="hud-pill fx" style="position:absolute;right:10px;bottom:34px;gap:7px;padding:4px 9px;font-size:11px;">
@@ -50,7 +43,7 @@ export function renderPlayHudOverlay(root, vm, callbacks) {
     </div>
     <div class="hud-pill fx-b" style="position:absolute;left:10px;right:10px;bottom:6px;padding:3px 10px;font-size:11px;">
       <span>WASD MOVE &middot; SHIFT SPRINT &middot; SPACE FLUTTER &middot; E HIDE &middot; CLICK DECOY &middot; 1/2 CHOICE &middot; M MUTE</span>
-      <span style="color:#B8292F;">STREAK x${vm.streak} &middot; SEED #${vm.seed || 1}</span>
+      <span style="color:#B8292F;">GOALS ${vm.goalsDone || 2}/3 &middot; STREAK x${vm.streak} &middot; SEED #${vm.seed || 1}</span>
     </div>`;
   root.querySelector('#hud-mute-btn')?.addEventListener('click', () => callbacks.onToggleMute());
   root.querySelectorAll('[data-choice]').forEach((b) => b.addEventListener('click', () => callbacks.onPickDecision(Number(b.dataset.choice))));

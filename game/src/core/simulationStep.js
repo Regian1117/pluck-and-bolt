@@ -33,13 +33,11 @@ function runStep(e, dt, stepIndex) {
   const fi = e.input.consumeFrame(e.cam.x);
   e.lastAimScreenX = fi.screenAimX; e.lastAimScreenY = fi.screenAimY;
   if (fi.mutePressed) { e.mixer.unlock(); e.mixer.toggleMute(); e.hudDirty = true; }
-
   const st = e.sm.getState();
   if (st === GAME_STATES.TITLE) {
     if (fi.confirmPressed) { e.startRun(e.seed); return; }
     if (e.frozenShot) return;
-    e.turkey.x = 320 + ((e.simTime * 115) % 360); e.turkey.stridePhase += dt * 11;
-    e.farmer.x = e.turkey.x - 210; e.farmer.stridePhase += dt * 10; return;
+    e.turkey.x = 320 + ((e.simTime * 115) % 360); e.turkey.stridePhase += dt * 11; e.farmer.x = e.turkey.x - 210; e.farmer.stridePhase += dt * 10; return;
   }
   if (st === GAME_STATES.HIDEOUT) {
     if ((fi.choice1Pressed || fi.choice2Pressed) && e.hideoutOffer) { e.hideoutOffer.selectedIndex = fi.choice1Pressed ? 0 : 1; e.renderOverlays(); }
@@ -50,13 +48,11 @@ function runStep(e, dt, stepIndex) {
 
   const perks = applyPerkEffects(e.ownedPerks); const stats = getBreedStats(e.selectedBreed, perks);
   const stage = e.route.stages[e.route.currentStageIndex];
-
   updateSprintDashStamina(e.turkey, fi, stats, dt);
   const jmp = updateFlutterJumpVault(e.turkey, fi, stats, ESCAPE_TUNING, dt);
   if (jmp.jumpedNow) { e.featTracker.jumped = true; e.foley.flutter(); }
   if (updateBarrelHideStealth(e.turkey, fi, stage.covers, stats, dt).entered) {
-    e.featTracker.hid = true; e.foley.hide(); triggerComicBark(e.barks, 'bramble', 'hide', e.rng);
-    e.lastSeen = { x: e.turkey.x - 45, y: e.turkey.y };
+    e.featTracker.hid = true; e.foley.hide(); triggerComicBark(e.barks, 'bramble', 'hide', e.rng); e.lastSeen = { x: e.turkey.x - 45, y: e.turkey.y };
   }
   const dec = updateFeatherDecoyThrow(e.turkey, fi, e.decoys, stats, perks, dt);
   if (dec.thrown) { e.telemetry.totalDecoys += 1; e.foley.decoy(); }
@@ -64,30 +60,24 @@ function runStep(e, dt, stepIndex) {
 
   updateNoiseStealthMeter(e.noise, e.turkey, fi, jmp.jumpedNow, jmp.landedNow, dec.thrown, dt);
   updateTurkeyMovement(e.turkey, fi, stats, { worldLength: e.route.totalLengthPx, gravySlide: perks.gravySlide }, dt);
-
   const prog = updateRouteProgression(e.route, e.turkey.x);
   if (prog.meters > e.lastMeters) { e.stageScores[prog.stageIndex] += (prog.meters - e.lastMeters) * 10; e.lastMeters = prog.meters; e.hudDirty = true; }
 
   const crisis = updateDinnerBellCrisis(e.crisis, prog.stageIndex, prog.stageProgress, e.rng, dt);
   if (crisis.bellRungNow) { e.foley.bell(); spawnComicCallout(e.callouts, e.crisis.bellBannerText, e.turkey.x + 90, 210, 'crimson'); }
-
   const dRes = updateMidRunDecisions(e.decisions, prog.stageIndex, prog.stageProgress, fi, e.turkey, null, e.rng, dt);
   if (dRes.resolved) { e.addPoints('bonuses', dRes.resolved.points); e.featTracker.decisionsMade += 1; spawnComicCallout(e.callouts, `+${dRes.resolved.points}`, e.turkey.x, e.turkey.y - 86, 'sage'); e.hudDirty = true; }
 
   const los = evaluateFarmerLineOfSight(e.farmer, e.turkey, stage.covers, e.decoys, e.clouds, dt, e.noise);
-  if (los.spotted && !e.farmer.spottedRecently) { e.farmer.spottedRecently = true; triggerComicBark(e.barks, 'jed', 'spot', e.rng); }
-  else if (!los.spotted) e.farmer.spottedRecently = false;
+  if (los.spotted && !e.farmer.spottedRecently) { e.farmer.spottedRecently = true; triggerComicBark(e.barks, 'jed', 'spot', e.rng); } else if (!los.spotted) e.farmer.spottedRecently = false;
   if (los.decoyed) { e.featTracker.luredJed = true; triggerComicBark(e.barks, 'jed', 'decoy', e.rng); }
 
-  updateFarmerPatrolSearch(e.farmer, e.turkey, e.rng, dt);
-  updateFarmerChaseCorner(e.farmer, e.turkey, stage.farmerSpeedBonus, crisis.modifiers, dt);
+  updateFarmerPatrolSearch(e.farmer, e.turkey, e.rng, dt); updateFarmerChaseCorner(e.farmer, e.turkey, stage.farmerSpeedBonus, crisis.modifiers, dt);
   stepHazards(e, stage, perks, crisis.modifiers, dt);
-
   updateCloseShaveStreak(e.streak, dt); updateComicBarks(e.barks, dt); updateFloatingCallouts(e.callouts, dt);
   updateCameraLookAhead(e.cam, e.turkey, fi, e.hitStop, e.route.totalLengthPx, dt);
   e.music.update(dt, Math.max(0, Math.min(1, 1 - Math.max(0, e.turkey.x - e.farmer.x) / 420)));
   sampleRunTelemetry(e.telemetry, { stageIndex: prog.stageIndex, meters: prog.meters, turkeyX: e.turkey.x, farmerX: e.farmer.x, streak: e.streak.multiplier }, dt);
-
   if (prog.reachedStageExit) { e.addPoints('stageClear', 500 + prog.stageIndex * 150); e.openHideoutShop(stage.id); return; }
   if (prog.reachedFreedomGate) { e.addPoints('stageClear', 950); e.finishRun(true); return; }
   if (e.hudDirty || stepIndex % 6 === 0) { e.hudDirty = false; e.renderOverlays(); }
@@ -113,8 +103,8 @@ function stepHazards(e, stage, perks, mods, dt) {
 }
 
 function cs(e, base, styleMult, label, cat = 'closeShave') {
-  const res = registerCloseShave(e.streak, base, styleMult);
-  e.addPoints(cat, res.award); e.telemetry.totalCloseShaves += 1;
-  e.featTracker.maxStreak = Math.max(e.featTracker.maxStreak, res.multiplier); e.foley.closeShave();
-  spawnComicCallout(e.callouts, `${label} +${res.award}`, e.turkey.x + 68, e.turkey.y - 96, 'butter');
+  const r = registerCloseShave(e.streak, base, styleMult);
+  e.addPoints(cat, r.award); e.telemetry.totalCloseShaves += 1;
+  e.featTracker.maxStreak = Math.max(e.featTracker.maxStreak, r.multiplier); e.foley.closeShave();
+  spawnComicCallout(e.callouts, `${label} +${r.award}`, e.turkey.x + 68, e.turkey.y - 96, 'butter');
 }

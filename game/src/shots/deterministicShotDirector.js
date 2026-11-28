@@ -1,88 +1,61 @@
 import { DECISION_POOL } from '../meta/midRunDecisions.js';
 import { PERK_CATALOG } from '../meta/perkCatalog.js';
-export function applyDeterministicShot(engine, rawShot, seed = 1) {
-  const shot = String(rawShot || '').toLowerCase();
-  if (!shot) return false;
-
-  if (shot === 'title-campaign' || shot === 'start') {
-    engine.prepareTitleDiorama(seed); engine.sm.reset(); engine.frozenShot = true;
-    engine.turkey.x = 585; engine.turkey.y = 492; engine.turkey.z = 14; engine.turkey.facing = 1;
-    engine.farmer.x = 785; engine.farmer.y = 320; engine.farmer.facing = -1; engine.farmer.mode = 'CHASE';
-    engine.cam.x = 0; engine.renderFrame(true); return true;
+export function applyDeterministicShot(e, rawShot, seed = 1) {
+  const s = String(rawShot || '').toLowerCase();
+  if (!s) return false;
+  if (s === 'title-campaign' || s === 'start') {
+    e.prepareTitleDiorama(seed); e.sm.reset(); e.frozenShot = true;
+    Object.assign(e.turkey, { x: 585, y: 492, z: 14, facing: 1 });
+    Object.assign(e.farmer, { x: 785, y: 320, facing: -1, mode: 'CHASE' });
+    e.cam.x = 0; e.renderFrame(true); return true;
   }
-
-  if (shot === 'play-hero' || shot === 'play') {
-    engine.startRun(seed, { skipAudio: true }); engine.frozenShot = true;
-    engine.route.currentStageIndex = 4; engine.route.maxDistancePx = 9920;
-    const stage = engine.route.stages[4];
-    Object.assign(engine.turkey, { x: 9935, y: 428, z: 88, vz: 115, grounded: false, fluttering: true, feathers: 2, stamina: 76, sprinting: true, facing: 1 });
-    engine.noise = { noiseLevel: 86, label: 'LOUD', hearingRadiusMeters: 3.2, hearingRadiusPx: 232 };
-    engine.ownedPerks = ['greased_feathers', 'barrel_dweller'];
-    engine.featTracker.ovenVaults = 2; engine.telemetry.totalCloseShaves = 5; engine.farmerDistOverride = 4.2; engine.lungeInOverride = 1.4;
-
-    stage.freedomGateX = 10495;
-    stage.covers = stage.covers.filter((c) => c.x < 10180 && Math.abs(c.x - 10065) > 150);
-    stage.spills = [{ type: 'gravy', x: 9850, y: 505, radius: 52, farmerTrippedCooldown: 0 }];
-    stage.ovens = [{ type: 'oven', x: 10065, y: 468, width: 84, height: 64, phase: 2.35, cycleSec: 2.9, state: 'ROASTING', heatRadius: 104, vaulted: false, closeShaved: false }];
-    stage.knives = [makeKnife(10225, 405, 82, 0.18), makeKnife(10165, 318, 68, -0.48), makeKnife(10260, 468, 66, 0.36)];
-
-    Object.assign(engine.farmer, { x: 9715, y: 442, mode: 'CHASE', lungeState: 'WINDUP', lungeTimer: 0.25, lungeDirX: 0.98, lungeDirY: -0.06, lanternAngle: -0.06 });
-    engine.cam.x = 9550; engine.streak.multiplier = 4; engine.streak.timer = 3.8;
-    engine.crisis.activeCrisisId = 'OVEN_PREHEAT_425';
-    engine.decisions.activeDecision = DECISION_POOL[0]; engine.decisions.timer = 4.2;
-    engine.callouts.splice(0, engine.callouts.length, { text: 'PLUCKED IT! +800 · x4', x: 10110, y: 214, vy: -20, ttl: 1.0, maxTtl: 1.15, tone: 'butter' });
-    engine.barks.active = [{ speaker: 'jed', text: 'Back in the roaster, featherweight!', ttl: 2.1, maxTtl: 2.3 }, { speaker: 'bramble', text: 'Catch my tail-dust, Jed!', ttl: 2.1, maxTtl: 2.3 }];
-    engine.stageScores = [2280, 2600, 2900, 3100, 3400];
-    engine.scoreLedger = { distanceMeters: 620, distancePoints: 6200, closeShaves: 2400, vaults: 1800, pranks: 480, stageClears: 3400, escapeBonus: 0, bonuses: 0 };
-    engine.renderFrame(true); return true;
+  if (s === 'play-hero' || s === 'play') {
+    e.startRun(seed, { skipAudio: true }); e.frozenShot = true;
+    e.route.currentStageIndex = 4; e.route.maxDistancePx = 9920; const st = e.route.stages[4];
+    Object.assign(e.turkey, { x: 9935, y: 428, z: 88, vz: 115, grounded: false, fluttering: true, feathers: 2, stamina: 76, sprinting: true, facing: 1 });
+    e.noise = { noiseLevel: 86, label: 'LOUD', hearingRadiusMeters: 3.2, hearingRadiusPx: 232 };
+    e.ownedPerks = ['greased_feathers', 'barrel_dweller'];
+    e.featTracker.ovenVaults = 2; e.telemetry.totalCloseShaves = 5; e.farmerDistOverride = 4.2; e.lungeInOverride = 1.4;
+    st.freedomGateX = 10495; st.covers = st.covers.filter((c) => c.x < 10180 && Math.abs(c.x - 10065) > 150);
+    st.spills = [{ type: 'gravy', x: 9850, y: 505, radius: 52, farmerTrippedCooldown: 0 }];
+    st.ovens = [{ type: 'oven', x: 10065, y: 468, width: 84, height: 64, phase: 2.35, cycleSec: 2.9, state: 'ROASTING', heatRadius: 104, vaulted: false, closeShaved: false }];
+    st.knives = [mk(10225, 405, 82, 0.18), mk(10165, 318, 68, -0.48), mk(10260, 468, 66, 0.36)];
+    Object.assign(e.farmer, { x: 9715, y: 442, mode: 'CHASE', lungeState: 'WINDUP', lungeTimer: 0.25, lungeDirX: 0.98, lungeDirY: -0.06, lanternAngle: -0.06 });
+    e.cam.x = 9550; e.streak.multiplier = 4; e.streak.timer = 3.8; e.crisis.activeCrisisId = 'OVEN_PREHEAT_425';
+    e.decisions.activeDecision = DECISION_POOL[0]; e.decisions.timer = 4.2;
+    e.callouts.splice(0, e.callouts.length, { text: 'PLUCKED IT! +800 · x4', x: 10155, y: 202, vy: -20, ttl: 1.0, maxTtl: 1.15, tone: 'butter' });
+    e.barks.active = [{ speaker: 'jed', text: 'Back in the roaster, featherweight!', ttl: 2.1, maxTtl: 2.3 }, { speaker: 'bramble', text: 'Catch my tail-dust, Jed!', ttl: 2.1, maxTtl: 2.3 }];
+    e.stageScores = [2280, 2600, 2900, 3100, 3400]; e.scoreLedger = ledger(620, 6200, 2400, 1800, 480, 3400);
+    e.renderFrame(true); return true;
   }
-
-  if (shot === 'hideout-refit') {
-    engine.startRun(seed, { skipAudio: true }); engine.frozenShot = true; engine.route.currentStageIndex = 1;
-    const s2 = engine.route.stages[1];
-    const barrel = { kind: 'barrel', x: 2945, y: 372, radius: 30, hp: 99, hideable: true, occupied: true, broken: false, shakeTimer: 0 };
-    s2.covers = [barrel, ...s2.covers.filter((c) => Math.abs(c.x - 2945) > 160)];
-    s2.knives = []; s2.ovens = []; s2.spills = [];
-    Object.assign(engine.turkey, { x: 2945, y: 372, hidingIn: barrel, feathers: 2 });
-    Object.assign(engine.farmer, { x: 2645, y: 372, mode: 'SEARCH', lanternAngle: 0.04 });
-    engine.lastSeen = { x: 2800, y: 372 };
-    engine.noise = { noiseLevel: 12, label: 'QUIET', hearingRadiusMeters: 2.4, hearingRadiusPx: 38 };
-    engine.barks.active = [{ speaker: 'jed', text: 'Did that cider barrel just cluck?', ttl: 2.1, maxTtl: 2.3 }];
-    engine.cam.x = 2400; engine.ownedPerks = ['greased_feathers', 'pepper_cloud_decoy'];
-    engine.stageScores = [1840, 2120, 0, 0, 0]; engine.route.maxDistancePx = 4800;
-    engine.openHideoutShop(2, 'OVEN_PREHEAT_425');
-    engine.hideoutOffer.choices = ['barrel_dweller', 'scarecrow_strut', 'smoke_signal_plume'].map((id) => PERK_CATALOG.find((p) => p.id === id));
-    engine.renderFrame(true); return true;
+  if (s === 'hideout-refit') {
+    e.startRun(seed, { skipAudio: true }); e.frozenShot = true; e.route.currentStageIndex = 1; const s2 = e.route.stages[1];
+    const br = { kind: 'barrel', x: 2945, y: 372, radius: 30, hp: 99, hideable: true, occupied: true, broken: false, shakeTimer: 0 };
+    s2.covers = [br, ...s2.covers.filter((c) => Math.abs(c.x - 2945) > 160)]; s2.knives = []; s2.ovens = []; s2.spills = [];
+    Object.assign(e.turkey, { x: 2945, y: 372, hidingIn: br, feathers: 2 }); Object.assign(e.farmer, { x: 2645, y: 372, mode: 'SEARCH', lanternAngle: 0.04 });
+    e.lastSeen = { x: 2800, y: 372 }; e.noise = { noiseLevel: 12, label: 'QUIET', hearingRadiusMeters: 2.4, hearingRadiusPx: 38 };
+    e.barks.active = [{ speaker: 'jed', text: 'Did that cider barrel just cluck?', ttl: 2.1, maxTtl: 2.3 }];
+    e.cam.x = 2400; e.ownedPerks = ['greased_feathers', 'pepper_cloud_decoy']; e.stageScores = [1840, 2120, 0, 0, 0]; e.route.maxDistancePx = 4800;
+    e.openHideoutShop(2, 'OVEN_PREHEAT_425');
+    e.hideoutOffer.choices = ['barrel_dweller', 'scarecrow_strut', 'smoke_signal_plume'].map((id) => PERK_CATALOG.find((p) => p.id === id));
+    e.renderFrame(true); return true;
   }
-
-  if (shot === 'endgame-ledger' || shot === 'end' || shot === 'caught') {
-    const esc = shot !== 'caught';
-    engine.startRun(seed, { skipAudio: true }); engine.frozenShot = true;
-    engine.ownedPerks = ['greased_feathers', 'double_flutter', 'plumage_flare'];
-    engine.telemetry.samples = [
-      { t: 0, meters: 0, jedDist: 230, streak: 1 }, { t: 6, meters: 145, jedDist: 165, streak: 2 },
-      { t: 12, meters: 295, jedDist: 118, streak: 3 }, { t: 18, meters: 455, jedDist: 190, streak: 2 },
-      { t: 24, meters: 610, jedDist: 92, streak: 4 }, { t: 30, meters: esc ? 750 : 540, jedDist: esc ? 210 : 18, streak: 4 },
-    ];
-    Object.assign(engine.telemetry, { elapsedSec: 30.2, totalCloseShaves: 11, totalVaults: 6, totalDecoys: 4 });
-    Object.assign(engine.turkey, { x: 840, y: 172, z: 22, facing: -1, feathers: esc ? 2 : 0 });
-    engine.cam.x = 0; engine.route.currentStageIndex = esc ? 4 : 3; engine.route.maxDistancePx = esc ? 12000 : 8640;
+  if (s === 'endgame-ledger' || s === 'end' || s === 'caught') {
+    const esc = s !== 'caught'; e.startRun(seed, { skipAudio: true }); e.frozenShot = true;
+    e.ownedPerks = ['greased_feathers', 'double_flutter', 'plumage_flare'];
+    e.telemetry.samples = [[0, 0, 230, 1], [6, 145, 165, 2], [12, 295, 118, 3], [18, 455, 190, 2], [24, 610, 92, 4], [30, esc ? 750 : 540, esc ? 210 : 18, 4]].map(([t, meters, jedDist, streak]) => ({ t, meters, jedDist, streak }));
+    Object.assign(e.telemetry, { elapsedSec: 30.2, totalCloseShaves: 11, totalVaults: 6, totalDecoys: 4 });
+    Object.assign(e.turkey, { x: 840, y: 172, z: 22, facing: -1, feathers: esc ? 2 : 0 });
+    e.cam.x = 0; e.route.currentStageIndex = esc ? 4 : 3; e.route.maxDistancePx = esc ? 12000 : 8640;
     if (esc) {
-      engine.featTracker.maxStreak = 4;
-      engine.featNamesOverride = ['Clean Getaway', 'Oven Vaulter', 'Knife Dancer', 'Barrel Ghost', 'Gravy Prankster', 'Speed Feather'];
-      engine.stageScores = [2400, 2550, 2600, 2650, 2700];
-      engine.scoreLedger = { distanceMeters: 750, distancePoints: 7500, closeShaves: 2100, vaults: 1300, pranks: 450, stageClears: 1550, escapeBonus: 0, bonuses: 0 };
-      engine.finishRun(true);
+      e.featTracker.maxStreak = 4; e.featNamesOverride = ['Clean Getaway', 'Oven Vaulter', 'Knife Dancer', 'Barrel Ghost', 'Gravy Prankster', 'Speed Feather'];
+      e.stageScores = [2400, 2550, 2600, 2650, 2700]; e.scoreLedger = ledger(750, 7500, 2100, 1300, 450, 1550); e.finishRun(true);
     } else {
-      engine.stageScores = [1800, 2100, 2200, 1400, 0];
-      engine.scoreLedger = { distanceMeters: 540, distancePoints: 5400, closeShaves: 1200, vaults: 500, pranks: 0, stageClears: 400, escapeBonus: 0, bonuses: 0 };
-      engine.finishRun(false);
+      e.stageScores = [1800, 2100, 2200, 1400, 0]; e.scoreLedger = ledger(540, 5400, 1200, 500, 0, 400); e.finishRun(false);
     }
-    engine.renderFrame(true); return true;
+    e.renderFrame(true); return true;
   }
   return false;
 }
-
-function makeKnife(x, y, r, angle) {
-  return { type: 'knife', x, y, sweepRadius: r, period: 2.25, phase: 1.02, angle, bladeX: x + Math.cos(angle) * r, bladeY: y + Math.sin(angle) * r * 0.65, activeSwing: true, telegraphing: false, closeShaved: false };
-}
+function mk(x, y, r, angle) { return { type: 'knife', x, y, sweepRadius: r, period: 2.25, phase: 1.02, angle, bladeX: x + Math.cos(angle) * r, bladeY: y + Math.sin(angle) * r * 0.65, activeSwing: true, telegraphing: false, closeShaved: false }; }
+function ledger(distanceMeters, distancePoints, closeShaves, vaults, pranks, stageClears) { return { distanceMeters, distancePoints, closeShaves, vaults, pranks, stageClears, escapeBonus: 0, bonuses: 0 }; }

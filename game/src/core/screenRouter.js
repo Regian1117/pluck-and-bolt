@@ -4,7 +4,7 @@ import { getDailySeed } from './deterministicRng.js';
 import { recordCompletedRun, saveProgressSnapshot } from './saveProgress.js';
 import { PIXELS_PER_METER, TOTAL_ROUTE_METERS } from '../stages/routeProgression.js';
 import { TURKEY_BREEDS, getBreedById, getBreedStats } from '../turkey/turkeyBreeds.js';
-import { PERK_CATALOG, applyPerkEffects } from '../meta/perkCatalog.js';
+import { applyPerkEffects } from '../meta/perkCatalog.js';
 import { updateMidRunDecisions } from '../meta/midRunDecisions.js';
 import { COMIC_FEATS, evaluateRunFeats } from '../meta/comicFeatsLedger.js';
 import { reconcileFinalScore } from '../meta/escapeScoring.js';
@@ -16,47 +16,32 @@ import { renderHideoutShopScreen } from '../ui/hideoutShopScreen.js';
 import { renderEndgameScreen } from '../ui/endgameEscapedCaughtScreen.js';
 
 function drawScreen(e, deps) {
-  const { hudRoot, overlayRoot } = deps;
-  const st = e.sm.getState();
-
+  const { hudRoot, overlayRoot } = deps; const st = e.sm.getState();
   if (st === GAME_STATES.TITLE) {
     hudRoot.innerHTML = '';
-    renderTitleCampaignScreen(overlayRoot, {
-      breeds: TURKEY_BREEDS, unlockedBreeds: e.progress.unlockedBreeds, selectedBreed: e.selectedBreed,
-      bestScore: e.progress.bestScore, unlockedFeatsCount: e.progress.unlockedFeats.length, seed: e.seed,
-    }, {
+    renderTitleCampaignScreen(overlayRoot, { breeds: TURKEY_BREEDS, unlockedBreeds: e.progress.unlockedBreeds, selectedBreed: e.selectedBreed, bestScore: e.progress.bestScore, unlockedFeatsCount: e.progress.unlockedFeats.length, seed: e.seed }, {
       onSelectBreed(id) { e.selectedBreed = id; e.progress.selectedBreed = id; saveProgressSnapshot(e.progress); e.prepareTitleDiorama(e.seed); drawScreen(e, deps); },
       onUseDailySeed() { e.seed = getDailySeed(); drawScreen(e, deps); },
       onStartRun: (s) => e.startRun(s),
     });
     return;
   }
-
   if (st === GAME_STATES.PLAY) {
     overlayRoot.className = 'overlay-root'; overlayRoot.innerHTML = '';
     const meters = Math.min(TOTAL_ROUTE_METERS, Math.floor(e.route.maxDistancePx / PIXELS_PER_METER));
     const stats = getBreedStats(e.selectedBreed, applyPerkEffects(e.ownedPerks));
-    const ai = e.farmer.lungeState === 'WINDUP' || e.farmer.lungeState === 'LUNGE' ? 'CORNERING'
-      : e.farmer.mode === 'CHASE' ? 'CHASING' : e.farmer.mode === 'SEARCH' ? 'SEARCHING' : e.farmer.mode === 'LURED' ? 'SUSPICIOUS' : 'PATROL';
-    const perkNames = e.ownedPerks.map((id) => PERK_CATALOG.find((p) => p.id === id)?.name || id);
-    const jedBark = (e.barks?.active || []).find((b) => b.speaker === 'jed')?.text || '';
-    const vaults = e.featTracker?.ovenVaults || 0;
-    const shaves = e.telemetry?.totalCloseShaves || 0;
+    const ai = e.farmer.lungeState === 'WINDUP' || e.farmer.lungeState === 'LUNGE' ? 'CORNERING' : e.farmer.mode === 'CHASE' ? 'CHASING' : e.farmer.mode === 'SEARCH' ? 'SEARCHING' : e.farmer.mode === 'LURED' ? 'SUSPICIOUS' : 'PATROL';
     renderPlayHudOverlay(hudRoot, {
-      score: e.currentLiveTotal(), meters, feathers: e.turkey.feathers, maxFeathers: e.turkey.maxFeathers,
-      streak: e.streak.multiplier, staminaRatio: e.turkey.stamina / Math.max(1, stats.maxStamina),
-      exhausted: e.turkey.exhaustedTimer > 0, stageIndex: e.route.currentStageIndex,
-      noiseLabel: e.noise?.label || 'QUIET', noiseLevel: Math.round(e.noise?.noiseLevel || 0),
-      hearingM: (e.noise?.hearingRadiusMeters ?? 3.2).toFixed(1),
+      score: e.currentLiveTotal(), meters, feathers: e.turkey.feathers, maxFeathers: e.turkey.maxFeathers, streak: e.streak.multiplier,
+      staminaRatio: e.turkey.stamina / Math.max(1, stats.maxStamina), exhausted: e.turkey.exhaustedTimer > 0, stageIndex: e.route.currentStageIndex,
+      noiseLabel: e.noise?.label || 'QUIET', noiseLevel: Math.round(e.noise?.noiseLevel || 0), hearingM: (e.noise?.hearingRadiusMeters ?? 3.2).toFixed(1),
       farmerAiState: ai, farmerDistM: (e.farmerDistOverride ?? Math.max(0.8, Math.abs(e.turkey.x - e.farmer.x) / 52)).toFixed(1),
       lungeInSec: (e.lungeInOverride ?? Math.max(0.2, e.farmer.lungeTimer || e.farmer.lungeCooldown || 1.4)).toFixed(1),
       farmerSeesYou: (e.farmer.mode === 'CHASE' || e.farmer.lungeState !== 'IDLE') && !e.turkey.hidingIn,
       decoyCount: e.turkey.decoyCooldown <= 0 ? 3 : 2, seed: e.seed || 1,
       activeCrisis: e.crisis.activeCrisisId ? { title: e.crisis.activeCrisisId.replace(/_/g, ' ') } : null,
-      ovenTempF: 425, decision: e.decisions.activeDecision, jedBark,
-      perksCount: e.ownedPerks.length, activePerkNames: perkNames.length ? perkNames : ['Greased Feathers', 'Barrel Dweller'],
-      goalsDone: (vaults > 0 ? 1 : 0) + (shaves >= 2 ? 1 : 0),
-      goals: [{ ok: vaults > 0, text: 'Vault 425F' }, { ok: shaves >= 2, text: '2 Shaves' }, { ok: false, text: 'Freedom Door' }],
+      ovenTempF: 425, decision: e.decisions.activeDecision, jedBark: (e.barks?.active || []).find((b) => b.speaker === 'jed')?.text || '',
+      perksCount: e.ownedPerks.length, goalsDone: ((e.featTracker?.ovenVaults || 0) > 0 ? 1 : 0) + ((e.telemetry?.totalCloseShaves || 0) >= 2 ? 1 : 0),
       muted: e.mixer.isMuted(),
     }, {
       onToggleMute() { e.mixer.unlock(); e.mixer.toggleMute(); e.hudDirty = true; },
@@ -67,25 +52,16 @@ function drawScreen(e, deps) {
     });
     return;
   }
-
   if (st === GAME_STATES.HIDEOUT) {
     hudRoot.innerHTML = '';
     renderHideoutShopScreen(overlayRoot, e.hideoutOffer, {
-      score: e.currentLiveTotal(), feathers: e.turkey.feathers, maxFeathers: e.turkey.maxFeathers,
-      ownedPerksCount: e.ownedPerks.length, noiseLabel: e.noise?.label || 'QUIET',
-      hearingM: (e.noise?.hearingRadiusMeters ?? 2.4).toFixed(1),
-    }, {
-      onSelectPerk(i) { e.hideoutOffer.selectedIndex = i; drawScreen(e, deps); },
-      onContinue: () => e.continueFromHideout(),
-    });
+      score: e.currentLiveTotal(), feathers: e.turkey.feathers, maxFeathers: e.turkey.maxFeathers, ownedPerksCount: e.ownedPerks.length,
+      noiseLabel: e.noise?.label || 'QUIET', hearingM: (e.noise?.hearingRadiusMeters ?? 2.4).toFixed(1),
+    }, { onSelectPerk(i) { e.hideoutOffer.selectedIndex = i; drawScreen(e, deps); }, onContinue: () => e.continueFromHideout() });
     return;
   }
-
   hudRoot.innerHTML = '';
-  renderEndgameScreen(overlayRoot, e.endSummary, {
-    onTitle() { e.prepareTitleDiorama(e.seed); e.sm.reset(); drawScreen(e, deps); },
-    onSameSeed: () => e.startRun(e.seed), onRunAgain: () => e.startRun(e.seed + 1),
-  });
+  renderEndgameScreen(overlayRoot, e.endSummary, { onTitle() { e.prepareTitleDiorama(e.seed); e.sm.reset(); drawScreen(e, deps); }, onSameSeed: () => e.startRun(e.seed), onRunAgain: () => e.startRun(e.seed + 1) });
 }
 
 export function finishGameRun(e, escaped) {
@@ -100,8 +76,7 @@ export function finishGameRun(e, escaped) {
   if (e.route.completedStages.size >= 2 || totalScore >= 8000) newBreeds.push('cinder');
   if (escaped) newBreeds.push('duchess');
   e.progress = recordCompletedRun(e.progress, { escaped, totalScore, newFeats, newBreeds });
-  const labels = ['FARM', 'BARN', 'CELLAR', 'PANTRY', 'KITCHEN'];
-  const colors = ['#4A6B49', '#D95D24', '#8F3230', '#B8292F', '#6B3E26'];
+  const labels = ['FARM', 'BARN', 'CELLAR', 'PANTRY', 'KITCHEN']; const colors = ['#4A6B49', '#D95D24', '#8F3230', '#B8292F', '#6B3E26'];
   const featList = (e.featNamesOverride || newFeats).map((id) => COMIC_FEATS.find((f) => f.id === id)?.name || id);
   e.endSummary = {
     escaped, seed: e.seed, breedName: getBreedById(e.selectedBreed).name, meters, totalScore, rank, escapeBonus: rec.escapeBonus,
@@ -111,6 +86,5 @@ export function finishGameRun(e, escaped) {
     telemetry: summarizeTelemetry(e.telemetry), featNames: featList,
   };
   e.sm.transition(escaped ? GAME_STATES.ESCAPED : GAME_STATES.CAUGHT);
-  e.renderOverlays();
-  e.announce(escaped ? `Escaped! Score ${totalScore}, Rank ${rank}.` : `Caught! Score ${totalScore}. Press R to run again.`);
+  e.renderOverlays(); e.announce(escaped ? `Escaped! Score ${totalScore}, Rank ${rank}.` : `Caught! Score ${totalScore}. Press R to run again.`);
 }
