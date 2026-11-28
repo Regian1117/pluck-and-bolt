@@ -1,50 +1,14 @@
-export function renderPlayHudOverlay(root, vm, callbacks) {
-  root.className = 'hud-root';
-  const names = ['FARMYARD', 'BARN', 'CELLAR', 'PANTRY', 'KITCHEN'];
-  const bar = (pct, col, w) => `<div style="width:${w}px;height:9px;background:#EFE0C1;border:2px solid #23140D;border-radius:4px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${col};"></div></div>`;
-  const feathers = Array.from({ length: vm.maxFeathers }, (_, i) => `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><ellipse cx="6" cy="7" rx="4" ry="6" fill="${i < vm.feathers ? '#D95D24' : '#DFD2B8'}" stroke="#23140D" stroke-width="1.6"/></svg>`).join('');
-  const jedSvg = `<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6" fill="#F2C6A0" stroke="#23140D" stroke-width="1.5"/><path d="M5 12a5 5 0 0 0 10 0" fill="#6B3E26"/><ellipse cx="10" cy="6" rx="9" ry="2.8" fill="#FFD87A" stroke="#23140D" stroke-width="1.5"/></svg>`;
-  const aiPills = ['PATROL', 'SUSPICIOUS', 'CHASING', 'SEARCHING', 'CORNERING'].map((s) => `<span style="padding:1px 5px;border-radius:4px;border:1.5px solid #23140D;background:${s === vm.farmerAiState ? '#B8292F' : '#EFE0C1'};color:${s === vm.farmerAiState ? '#F7EEDB' : '#23140D'};font-size:10px;font-weight:900;">${s}</span>`).join('');
-  const route = ['F', 'B', 'C', 'P', 'K'].map((c, i) => `<span style="font-size:10px;font-weight:900;color:${i === vm.stageIndex ? '#B8292F' : i < vm.stageIndex ? '#4A6B49' : '#6B3E26'};">${c}</span>`).join('&rarr;');
-  const d = vm.decision;
-  const c1 = d ? d.option1.label : 'VAULT 425°F OVEN · +800 (HIGH RISK)';
-  const c2 = d ? d.option2.label : 'BARREL STEALTH · SAFE (+3s)';
-  const choiceBox = d ? `<div class="fc" style="gap:3px;margin-bottom:3px;"><button data-choice="1" class="storybook-btn" style="font-size:10px;padding:3px 6px;text-align:left;background:#FF9E57;">[1] ${c1}</button><button data-choice="2" class="storybook-btn" style="font-size:10px;padding:3px 6px;text-align:left;">[2] ${c2}</button></div>` : '';
-  const jedBarkBox = vm.jedBark ? `<div class="hud-pill fx" style="position:absolute;left:10px;bottom:34px;gap:6px;padding:4px 9px;font-size:11.5px;">${jedSvg}<span>"${vm.jedBark}"</span></div>` : '';
-
-  root.innerHTML = `
-    <div class="fx-b" style="padding:6px 10px;gap:5px;">
-      <div class="fx" style="gap:5px;">
-        <div class="hud-pill" style="background:#23140D;color:#FFD87A;font-size:12px;">PLUCK &amp; BOLT</div>
-        <div class="hud-pill fx" style="gap:5px;font-size:11.5px;"><span>STAGE ${vm.stageIndex + 1}/5 &middot; ${names[vm.stageIndex] || 'KITCHEN'}</span><span>${route}</span></div>
-        ${vm.activeCrisis ? `<div class="hud-pill fx" style="background:#B8292F;color:#F7EEDB;gap:5px;font-size:11px;"><span>OVEN ${vm.ovenTempF || 425}&deg;F</span>${bar(86, '#FFD87A', 36)}<span style="font-size:9.5px;color:#FFD87A;">450&deg;F</span></div>` : ''}
-      </div>
-      <div class="fx" style="gap:5px;">
-        <div class="hud-pill" style="font-size:12px;">DIST ${vm.meters}/750m</div>
-        <div class="hud-pill" style="background:#FFD87A;font-size:12.5px;">SCORE ${vm.score.toLocaleString()}</div>
-        <div class="hud-pill fx" style="gap:3px;font-size:11.5px;">FEATHERS ${feathers} ${vm.feathers}/${vm.maxFeathers}</div>
-        <button id="hud-mute-btn" type="button" class="storybook-btn interactive" style="padding:3px 8px;font-size:11.5px;">${vm.muted ? 'SOUND OFF' : 'SOUND ON'}</button>
-      </div>
-    </div>
-    <div class="hud-pill fx" style="position:absolute;top:41px;left:10px;gap:4px;padding:3px 7px;">
-      ${jedSvg}<span style="font-size:11px;">FARMER JED</span>${aiPills}<span style="font-size:10.5px;color:#B8292F;">${vm.farmerDistM}m BEHIND &middot; LUNGE IN ${vm.lungeInSec || '1.4'}s${vm.farmerSeesYou ? ' &middot; SEES YOU!' : ''}</span>
-    </div>
-    <div class="interactive storybook-card" style="position:absolute;top:41px;right:10px;width:262px;padding:5px 8px;">
-      <div style="background:#FFD87A;border:2px solid #23140D;border-radius:5px;padding:1px 6px;font-size:11.5px;font-weight:900;margin-bottom:3px;">ROUTE CHOICE</div>
-      ${choiceBox}
-      <div style="font-size:9.5px;font-weight:900;color:#6B3E26;">[SPACE] FLUTTER &middot; [E] HIDE &middot; [CLICK] DECOY</div>
-    </div>
-    ${jedBarkBox}
-    <div class="hud-pill fx" style="position:absolute;right:10px;bottom:34px;gap:7px;padding:4px 9px;font-size:11px;">
-      <div class="fx" style="gap:4px;"><span>STAMINA</span>${bar(Math.round(Math.max(0, Math.min(100, vm.staminaRatio * 100))), vm.exhausted ? '#B8292F' : '#4A6B49', 46)}</div>
-      <div class="fx" style="gap:4px;"><span>NOISE: ${vm.noiseLabel} (HEARS ${vm.hearingM || '3.2'}m)</span>${bar(Math.round(Math.max(8, Math.min(100, vm.noiseLevel || 20))), vm.noiseLabel === 'LOUD' ? '#B8292F' : '#4A6B49', 36)}</div>
-      <span>DECOY x${vm.decoyCount}</span>
-      <span style="color:#6B3E26;">PERKS: ${vm.perksCount || 0}/18</span>
-    </div>
-    <div class="hud-pill fx-b" style="position:absolute;left:10px;right:10px;bottom:6px;padding:3px 10px;font-size:11px;">
-      <span>WASD MOVE &middot; SHIFT SPRINT &middot; SPACE FLUTTER &middot; E HIDE &middot; CLICK DECOY &middot; 1/2 CHOICE &middot; M MUTE</span>
-      <span style="color:#B8292F;">GOALS ${vm.goalsDone || 2}/3 &middot; STREAK x${vm.streak} &middot; SEED #${vm.seed || 1}</span>
-    </div>`;
+export function renderPlayHudOverlay(root, viewModel, callbacks) {
+  root.className = 'hud-root'; const v = viewModel;
+  const bar = (pct, col, w) => `<div style="width:${w}px;height:8px;background:#3D281C;border:1.5px solid #FFD87A;border-radius:4px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${col};"></div></div>`;
+  const feathers = Array.from({ length: v.maxFeathers }, (_, i) => `<svg width="11" height="13" viewBox="0 0 12 14"><ellipse cx="6" cy="7" rx="4" ry="6" fill="${i < v.feathers ? '#D95D24' : '#4E382B'}" stroke="#FFD87A" stroke-width="1.3"/></svg>`).join('');
+  const route = ['FARM', 'BARN', 'CELLAR', 'PANTRY', 'KITCHEN'].map((n, i) => i === v.stageIndex ? `<span style="padding:0 5px;border:1.5px solid #D95D24;border-radius:4px;background:#3B2214;color:#FFD87A;">${n}</span>` : `<span style="color:${i < v.stageIndex ? '#8CC98A' : '#9B826D'};">${n}${i < v.stageIndex ? '&#10003;' : ''}</span>`).join('<span style="color:#8F6E56;"> &rarr; </span>');
+  const jed = '<svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6" fill="#F2C6A0" stroke="#1E1713" stroke-width="1.4"/><path d="M5 12a5 5 0 0 0 10 0" fill="#6B3E26"/><ellipse cx="10" cy="6" rx="9" ry="2.8" fill="#FFD87A" stroke="#1E1713" stroke-width="1.4"/></svg>';
+  const aiRow = ['PATROL', 'SUSPICIOUS', 'CHASING', 'SEARCHING', 'CORNERING'].map((s) => s === v.farmerAiState ? `<span class="tag-b" style="border-color:#FFD87A;background:#B8292F;">${s}</span>` : `<span style="color:#9B826D;">${s}</span>`).join(' ');
+  const d = v.decision;
+  const choiceRow = d ? `<div class="lbl" style="margin-top:3px;">LIVE ROUTE FORK</div><div class="fx" style="gap:4px;margin-top:2px;"><button data-choice="1" class="storybook-btn" style="flex:1;font-size:9px;padding:2px 3px;">[1] ${d.option1.label}</button><button data-choice="2" class="storybook-btn" style="flex:1;font-size:9px;padding:2px 3px;background:#FF9E57;">[2] ${d.option2.label}</button></div>` : '';
+  const chk = (ok, txt) => `<div class="chk" style="color:${ok ? '#4A6B49' : '#1E1713'};"><span>${ok ? '&#9745;' : '&#9744;'}</span><span>${txt}</span></div>`;
+  root.innerHTML = `<div class="walnut-top fc"><div class="fx-b b" style="gap:6px;font-size:11.5px;"><div class="fx" style="gap:8px;"><span style="color:#FFD87A;font-family:var(--font-display);font-size:13px;">PLUCK &amp; BOLT</span><span style="font-size:10px;">${route}</span>${v.activeCrisis ? `<span class="fx" style="gap:4px;color:#FF9E57;font-size:10.5px;">BELL 1:44 &middot; ${v.ovenTempF || 425}&deg;F ${bar(86, '#FF7A1A', 36)}</span>` : ''}</div><div class="fx" style="gap:9px;"><span>${v.meters}/750m</span><span style="color:#FFD87A;">SCORE ${v.score.toLocaleString()}</span><span class="fx" style="gap:3px;">${feathers} ${v.feathers}/${v.maxFeathers}</span><button id="hud-mute-btn" type="button" class="storybook-btn interactive" style="padding:2px 7px;font-size:10px;">${v.muted ? 'SOUND OFF' : 'SOUND ON'}</button></div></div><div class="walnut-sub fx-b"><div class="fx" style="gap:6px;">${jed}<span style="color:#FFD87A;">FARMER JED</span><span>${aiRow}</span></div><div style="color:#FF9E57;">${v.farmerDistM}m BEHIND &middot; LUNGE IN ${v.lungeInSec || '0.3'}s${v.farmerSeesYou ? ' &middot; SEES YOU!' : ''}</div></div></div><div class="interactive storybook-card" style="position:absolute;top:60px;right:10px;width:232px;padding:6px 8px;"><div class="fx-b b" style="background:#B8292F;color:#F7EEDB;border:2px solid #1E1713;border-radius:5px;padding:2px 6px;font-size:10.5px;margin-bottom:4px;"><span>CORNERED! 4 WAYS OUT</span><span style="background:#FFD87A;color:#1E1713;padding:0 5px;border-radius:4px;">${v.lungeInSec || '0.3'}s</span></div><div class="fc b" style="gap:2.5px;font-size:9.8px;"><div class="fx-b"><span>[SPACE] FLUTTER OVER</span><span class="tag-b" style="background:#4A6B49;">SAFE &middot; BEST</span></div><div class="fx-b"><span>[S] SLIDE BENEATH</span><span class="tag-b" style="background:#D95D24;">85% RISK</span></div><div class="fx-b"><span>[E] FREE POULT / HIDE</span><span class="tag-b" style="background:#6B3E26;">+1,000</span></div><div class="fx-b"><span>[G] GOBBLE TAUNT</span><span class="tag-b" style="background:#FFD87A;color:#1E1713;">+150 &middot; FAST</span></div></div>${choiceRow}<div style="border-top:1.5px solid rgba(30,23,19,0.2);margin-top:4px;padding-top:3px;"><div class="lbl" style="margin-bottom:2px;">KITCHEN GOALS (${v.goalsDone || 0}/3)</div>${chk(v.ovenVaulted, 'Vault 425F Hearth (+250)')}${chk(v.knivesDodged, 'Dodge 2 Carving Knives')}${chk(v.poultFreed, 'Free Poult &amp; Exit Porch')}</div></div><div class="walnut-foot fc"><div class="fx-b b" style="gap:8px;font-size:10.5px;"><div class="fx" style="gap:6px;color:#FFD87A;">${jed}<span>${v.jedBark ? `"${v.jedBark}"` : 'Stay sharp in the kitchen lane.'}</span></div><div class="fx" style="gap:9px;"><span class="fx" style="gap:4px;">STAMINA ${bar(Math.round(Math.max(0, Math.min(100, v.staminaRatio * 100))), v.exhausted ? '#B8292F' : '#4A6B49', 46)}</span><span>NOISE: <b style="color:${v.noiseLabel === 'LOUD' ? '#FF9E57' : '#8CC98A'};">${v.noiseLabel} (${v.hearingM || '3.2'}m)</b></span><span>DECOY x${v.decoyCount}</span><span style="color:#FFD87A;">PERKS ${v.perksCount || 0}/18</span></div></div><div class="walnut-sub fx-b" style="font-size:9.8px;color:#EFE0C1;"><span>WASD RUN &middot; SPACE FLUTTER &middot; S SLIDE &middot; SHIFT DASH &middot; E HIDE/FREE &middot; CLICK DECOY &middot; G TAUNT &middot; 1/2 FORK</span><span style="color:#FFD87A;">STREAK x${v.streak} &middot; SEED #${v.seed || 1}</span></div></div>`;
   root.querySelector('#hud-mute-btn')?.addEventListener('click', () => callbacks.onToggleMute());
   root.querySelectorAll('[data-choice]').forEach((b) => b.addEventListener('click', () => callbacks.onPickDecision(Number(b.dataset.choice))));
 }

@@ -1,4 +1,5 @@
-export function updateFeatherDecoyThrow(t, input, decoys, stats, perks, dt) {
+export function updateFeatherDecoyThrow(turkey, input, decoys, stats, perks, dt) {
+  const t = turkey;
   if (t.decoyCooldown > 0) {
     t.decoyCooldown = Math.max(0, t.decoyCooldown - dt);
   }

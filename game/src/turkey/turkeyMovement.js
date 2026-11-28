@@ -1,4 +1,5 @@
-export function createTurkeyState(breedId = 'bramble', startX = 220, startY = 410, extraFeathers = 0) {
+export function createTurkeyState(breedId, startX, startY, extraFeathers) {
+  breedId = breedId ?? 'bramble'; startX = startX ?? 220; startY = startY ?? 410; extraFeathers = extraFeathers ?? 0;
   return {
     breedId, x: startX, y: startY, z: 0, vx: 0, vy: 0, vz: 0, facing: 1,
     feathers: 3 + extraFeathers, maxFeathers: 3 + extraFeathers, stamina: 100, exhaustedTimer: 0,
@@ -8,7 +9,8 @@ export function createTurkeyState(breedId = 'bramble', startX = 220, startY = 41
   };
 }
 
-export function updateTurkeyMovement(t, input, stats, mod = {}, dt = 1 / 60) {
+export function updateTurkeyMovement(turkey, input, stats, modifiers = {}, dt = 1 / 60) {
+  const t = turkey; const mod = modifiers;
   if (t.invulnTimer > 0) t.invulnTimer = Math.max(0, t.invulnTimer - dt);
   if (t.slipTimer > 0) t.slipTimer = Math.max(0, t.slipTimer - dt);
   if (t.vaultTimer > 0) t.vaultTimer = Math.max(0, t.vaultTimer - dt);

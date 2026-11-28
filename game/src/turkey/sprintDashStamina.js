@@ -1,4 +1,5 @@
-export function updateSprintDashStamina(t, input, stats, dt) {
+export function updateSprintDashStamina(turkey, input, stats, dt) {
+  const t = turkey;
   if (t.exhaustedTimer > 0) t.exhaustedTimer = Math.max(0, t.exhaustedTimer - dt);
   const moving = Math.hypot(input.moveX, input.moveY) > 0.1;
   const canSprint = !t.hidingIn && t.exhaustedTimer <= 0 && t.stamina > 2 && moving;

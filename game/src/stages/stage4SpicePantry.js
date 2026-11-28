@@ -19,16 +19,16 @@ export function buildStage4SpicePantry(rng) {
 
   for (let x = config.startX + 240; x < config.endX - 220; x += config.coverStep) {
     const kind = rng.chance(0.65) ? 'spicesack' : 'barrel';
-    covers.push(createCoverObject(kind, x, rng.range(300, 530), true));
+    covers.push(createCoverObject(kind, x, rng.range(345, 535), true));
   }
 
   for (let x = config.startX + 340; x < config.endX - 220; x += config.jarStep) {
     const spice = rng.chance(0.55) ? 'pepper' : 'flour';
-    jarSpawners.push(createPantryJarSpawner(x, rng.range(310, 520), rng.range(2.8, 3.6), rng.range(0, 2.5), spice));
+    jarSpawners.push(createPantryJarSpawner(x, rng.range(350, 525), rng.range(2.8, 3.6), rng.range(0, 2.5), spice));
   }
 
   for (let x = config.startX + 760; x < config.endX - 300; x += config.ovenStep) {
-    ovens.push({ type: 'oven', x, y: rng.range(330, 510), width: 84, height: 64, phase: rng.range(0, 2.5), cycleSec: 3.2, state: 'COOL', heatRadius: 102, vaulted: false, closeShaved: false });
+    ovens.push({ type: 'oven', x, y: rng.range(350, 520), width: 84, height: 64, phase: rng.range(0, 2.5), cycleSec: 3.2, state: 'COOL', heatRadius: 102, vaulted: false, closeShaved: false });
   }
 
   return {

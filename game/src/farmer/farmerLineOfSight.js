@@ -1,4 +1,5 @@
-export function evaluateFarmerLineOfSight(f, t, covers, decoys, clouds, dt, noise = null) {
+export function evaluateFarmerLineOfSight(farmer, turkey, covers, decoys, clouds, dt, noise) {
+  const f = farmer; const t = turkey; noise = noise ?? null;
   let lure = null;
   for (const d of decoys) {
     if (Math.hypot(d.x - f.x, d.y - f.y) < 350) {

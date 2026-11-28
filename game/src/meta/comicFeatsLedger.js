@@ -32,16 +32,17 @@ export function createRunFeatTracker() {
     knifeDodges: 0,
     jarStuns: 0,
     decisionsMade: 0,
+    poultsFreed: 0,
   };
 }
 
-export function evaluateRunFeats(t, s) {
+export function evaluateRunFeats(tracker, summary) {
   const checks = [
-    t.jumped, t.hid, t.luredJed, t.jedSlipped, t.maxStreak >= 3, t.maxStreak >= 5,
-    t.ovenVaults >= 1, t.knifeDodges >= 3, t.jarStuns >= 1,
-    s.stagesCleared >= 1, s.stagesCleared >= 2, s.stagesCleared >= 3, s.stagesCleared >= 4,
-    s.escaped, s.escaped && s.feathersLost === 0, t.decisionsMade >= 2, s.perksCount >= 3,
-    s.totalScore >= 5000, s.totalScore >= 10000, s.stagesCleared >= 2 || s.totalScore >= 8000,
+    tracker.jumped, tracker.hid, tracker.luredJed, tracker.jedSlipped, tracker.maxStreak >= 3, tracker.maxStreak >= 5,
+    tracker.ovenVaults >= 1, tracker.knifeDodges >= 3, tracker.jarStuns >= 1,
+    summary.stagesCleared >= 1, summary.stagesCleared >= 2, summary.stagesCleared >= 3, summary.stagesCleared >= 4,
+    summary.escaped, summary.escaped && summary.feathersLost === 0, tracker.decisionsMade >= 2, summary.perksCount >= 3,
+    summary.totalScore >= 5000, summary.totalScore >= 10000, summary.stagesCleared >= 2 || summary.totalScore >= 8000,
   ];
-  return COMIC_FEATS.filter((_, i) => checks[i]).map((f) => f.id);
+  return COMIC_FEATS.filter((_, index) => checks[index]).map((feat) => feat.id);
 }

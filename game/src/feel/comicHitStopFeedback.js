@@ -1,10 +1,12 @@
 export function createHitStopFeedback() { return { freezeTimer: 0, shakeMag: 0, shakeX: 0, shakeY: 0, flashAlpha: 0 }; }
 
-export function triggerHitStop(fb, freezeSec = 0.045, shake = 8, flash = 0.25) {
+export function triggerHitStop(feedback, freezeSec = 0.045, shake = 8, flash = 0.25) {
+  const fb = feedback;
   fb.freezeTimer = Math.max(fb.freezeTimer, freezeSec); fb.shakeMag = Math.max(fb.shakeMag, shake); fb.flashAlpha = Math.max(fb.flashAlpha, flash);
 }
 
-export function updateHitStopFeedback(fb, dt, stepIndex = 0) {
+export function updateHitStopFeedback(feedback, dt, stepIndex = 0) {
+  const fb = feedback;
   let frozen = false;
   if (fb.freezeTimer > 0) { fb.freezeTimer = Math.max(0, fb.freezeTimer - dt); frozen = true; }
   if (fb.shakeMag > 0.2) {

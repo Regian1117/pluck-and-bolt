@@ -1,4 +1,5 @@
-export function createCarvingKnife(x, y, sweepRadius = 86, period = 2.4, phase = 0) {
+export function createCarvingKnife(x, y, radius, period, phase) {
+  const sweepRadius = radius ?? 86; period = period ?? 2.4; phase = phase ?? 0;
   return {
     type: 'knife',
     x,

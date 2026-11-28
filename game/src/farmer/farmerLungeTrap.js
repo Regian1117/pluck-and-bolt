@@ -1,4 +1,5 @@
-export function updateFarmerLungeTrap(f, t, tuning, dt) {
+export function updateFarmerLungeTrap(farmer, turkey, tuning, dt) {
+  const f = farmer; const t = turkey;
   if (f.lungeCooldown > 0) f.lungeCooldown = Math.max(0, f.lungeCooldown - dt);
   if (f.stunTimer > 0) {
     f.lungeState = 'IDLE';

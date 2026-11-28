@@ -1,4 +1,5 @@
-export function updateFlutterJumpVault(t, input, stats, tuning, dt) {
+export function updateFlutterJumpVault(turkey, input, stats, tuning, dt) {
+  const t = turkey;
   const GRAVITY = 1120;
   let jumpedNow = false;
   if (t.hidingIn) {
@@ -49,7 +50,8 @@ export function updateFlutterJumpVault(t, input, stats, tuning, dt) {
   return { jumpedNow, landedNow };
 }
 
-export function triggerVaultBoost(t, boostVelocity = 290) {
+export function triggerVaultBoost(turkey, boostVelocity = 290) {
+  const t = turkey;
   t.vz = Math.max(t.vz, boostVelocity);
   t.grounded = false;
   t.vaultTimer = 0.75;

@@ -1,10 +1,10 @@
 import { PERK_CATALOG } from './perkCatalog.js';
 import { DINNER_BELL_CRISES } from '../hazards/dinnerBellCrisis.js';
-export function createHideoutShopOffer(stageCompleted, ownedPerkIds, upcomingCrisisId, rng) {
-  const available = PERK_CATALOG.filter((p) => !ownedPerkIds.includes(p.id));
+export function createHideoutShopOffer(stageCompleted, ownedIds, crisisId, rng) {
+  const available = PERK_CATALOG.filter((p) => !ownedIds.includes(p.id));
   const pool = available.length >= 3 ? available : PERK_CATALOG;
   const picks = rng.shuffle(pool).slice(0, 3);
-  const crisis = DINNER_BELL_CRISES[upcomingCrisisId] || DINNER_BELL_CRISES.OVEN_PREHEAT_425;
+  const crisis = DINNER_BELL_CRISES[crisisId] || DINNER_BELL_CRISES.OVEN_PREHEAT_425;
 
   return {
     stageCompleted,

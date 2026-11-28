@@ -11,8 +11,8 @@ export function buildStage1Farmyard(rng) {
     farmerSpeedBonus: 0,
     coverStep: 260,
     spillStep: 480,
-    laneMinY: 300,
-    laneMaxY: 530,
+    laneMinY: 345,
+    laneMaxY: 540,
   };
   const covers = [];
   const spills = [];

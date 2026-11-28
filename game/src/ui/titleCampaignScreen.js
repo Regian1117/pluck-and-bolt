@@ -1,29 +1,15 @@
 export function renderTitleCampaignScreen(root, model, callbacks) {
   root.className = 'overlay-root interactive';
-  const route = ['1. FARMYARD', '2. BARN', '3. CELLAR', '4. PANTRY', '5. KITCHEN', 'FREEDOM'].map((l, i) => `<span style="font-size:11px;font-weight:900;color:${i === 5 ? '#4A6B49' : '#23140D'};">${l}</span>`).join(' &rarr; ');
-  const kpis = ['5 STAGES', '18 PERKS', '4 BREEDS', '20 FEATS', '3 CRISES', '5 AI STATES'].map((k) => `<div class="kpi-tile">${k}</div>`).join('');
-  const runs = [{ name: 'BRAMBLE', pts: Math.max(14850, model.bestScore || 0), r: 'S' }, { name: 'PIPPIN', pts: 11420, r: 'A' }, { name: 'HEARTH', pts: 8940, r: 'B' }]
-    .map((x, i) => `<div class="fx-b" style="font-size:11.5px;font-weight:900;gap:8px;"><span>#${i + 1} ${x.name}</span><span>${x.pts.toLocaleString()} <b style="color:#B8292F;">${x.r}</b></span></div>`).join('');
-  const breedBtns = model.breeds.map((b) => {
-    const ok = model.unlockedBreeds.includes(b.id); const on = model.selectedBreed === b.id;
-    return `<button type="button" class="breed-card" data-breed="${b.id}" ${ok ? '' : 'disabled'} style="flex:1;padding:6px 4px;border:2.5px solid #23140D;border-radius:8px;background:${on ? '#FFD87A' : ok ? '#F7EEDB' : '#DFD2B8'};opacity:${ok ? '1' : '0.8'};cursor:${ok ? 'pointer' : 'not-allowed'};font-size:11.5px;font-weight:900;">${b.name.toUpperCase()}</button>`;
-  }).join('');
-
-  root.innerHTML = `
-    <div class="fc" style="height:100%;justify-content:space-between;padding:12px 16px;">
-      <div class="fx-b" style="align-items:flex-start;gap:12px;">
-        <div><h1 class="woodblock-hero" style="font-size:clamp(54px,7.2vw,76px);">PLUCK &amp; BOLT</h1><div class="hud-pill" style="display:inline-block;margin-top:6px;background:#23140D;color:#FFD87A;font-size:14px;">ESCAPE FROM HEARTH HOLLOW &middot; "Five rooms to freedom. Zero gravy today."</div></div>
-        <div class="storybook-card" style="width:214px;padding:7px 10px;"><div style="font-size:11.5px;font-weight:900;color:#B8292F;margin-bottom:3px;">BEST RUNS &middot; FEATS ${Math.max(6, model.unlockedFeatsCount)}/20</div>${runs}</div>
-      </div>
-      <div class="storybook-card fc" style="width:348px;padding:11px 13px;gap:8px;">
-        <button id="start-run-btn" type="button" class="storybook-btn primary" style="font-size:17px;padding:9px 16px;width:100%;">START ESCAPE [ENTER]</button>
-        <div class="fx" style="gap:6px;"><label class="fx" style="font-size:12px;font-weight:900;gap:5px;flex:1;">SEED<input id="seed-input" type="number" value="${model.seed}" min="1" max="99999999" style="width:82px;padding:4px 6px;border:2px solid #23140D;border-radius:6px;background:#F7EEDB;font-weight:900;font-size:13px;"></label><button id="daily-seed-btn" type="button" class="storybook-btn" style="padding:5px 10px;font-size:12px;">DAILY SEED</button></div>
-        <div class="fx" style="gap:5px;">${breedBtns}</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">${kpis}</div>
-      </div>
-      <div class="hud-pill fx-b" style="padding:5px 12px;"><div>${route}</div><span style="font-size:11px;color:#6B3E26;">WASD &middot; SPACE &middot; SHIFT &middot; E &middot; CLICK</span></div>
-    </div>`;
+  const route = ['1. FARMYARD', '2. BARN', '3. CELLAR', '4. PANTRY', '5. KITCHEN', 'FREEDOM'].map((l, i) => `<b style="font-size:11px;color:${i === 5 ? '#4A6B49' : '#1E1713'};">${l}</b>`).join(' &rarr; ');
+  const kpis = ['5 STAGES', '18 PERKS', '4 BREEDS', '20 FEATS', '3 CRISES', 'POULT RESCUE'].map((k) => `<div class="kpi-tile">${k}</div>`).join('');
+  const runs = [{ n: 'BRAMBLE', p: Math.max(14850, model.bestScore || 0), r: 'S' }, { n: 'PIPPIN', p: 11420, r: 'A' }, { n: 'HEARTH', p: 8940, r: 'B' }].map((x, i) => `<div class="fx-b b" style="font-size:11.5px;gap:8px;"><span>#${i + 1} ${x.n}</span><span>${x.p.toLocaleString()} <b style="color:#B8292F;">${x.r}</b></span></div>`).join('');
+  const modes = ['CLASSIC', 'TURBO', 'COZY'].map((m) => `<button type="button" class="storybook-btn mode-chip" data-mode="${m}" style="flex:1;padding:3px 5px;font-size:10.5px;background:${(model.gameMode || 'CLASSIC') === m ? '#D95D24' : '#EFE0C1'};color:${(model.gameMode || 'CLASSIC') === m ? '#F7EEDB' : '#1E1713'};">${m}</button>`).join('');
+  const breedBtns = model.breeds.map((b) => { const ok = model.unlockedBreeds.includes(b.id); const on = model.selectedBreed === b.id; return `<button type="button" class="bcard breed-card" data-breed="${b.id}" ${ok ? '' : 'disabled'} style="background:${on ? '#FFD87A' : ok ? '#F7EEDB' : '#DFD2B8'};opacity:${ok ? 1 : 0.8};cursor:${ok ? 'pointer' : 'not-allowed'};">${b.name.toUpperCase()}</button>`; }).join('');
+  const helpBox = model.showHelp ? '<div class="lbl" style="background:#F7EEDB;border:2px solid #1E1713;border-radius:6px;padding:4px 6px;">SPACE Flutter-Vault &middot; E Hide/Free Poult &middot; G Taunt &middot; Click Decoy</div>' : '';
+  root.innerHTML = `<div class="fc" style="height:100%;justify-content:space-between;padding:12px 16px;"><div class="fx-b" style="align-items:flex-start;gap:12px;"><div><h1 class="woodblock-hero" style="font-size:clamp(54px,7.2vw,76px);">PLUCK &amp; BOLT</h1><div class="hud-pill" style="display:inline-block;margin-top:6px;background:#261810;color:#FFD87A;font-size:14px;">ESCAPE FROM HEARTH HOLLOW &middot; "Five rooms to freedom. Zero gravy today."</div></div><div class="storybook-card" style="width:214px;padding:7px 10px;"><b style="font-size:11.5px;color:#B8292F;display:block;margin-bottom:3px;">BEST RUNS &middot; FEATS ${Math.max(6, model.unlockedFeatsCount)}/20</b>${runs}</div></div><div class="storybook-card fc" style="width:356px;padding:10px 12px;gap:7px;"><button id="start-run-btn" type="button" class="storybook-btn primary" style="font-size:17px;padding:8px 16px;width:100%;">START ESCAPE [ENTER]</button><div class="fx" style="gap:5px;">${modes}<button id="how-to-play-btn" type="button" class="storybook-btn" style="padding:3px 7px;font-size:10.5px;">HOW TO PLAY [?]</button></div>${helpBox}<div class="fx" style="gap:6px;"><label class="fx b" style="font-size:12px;gap:5px;flex:1;">SEED<input id="seed-input" type="number" value="${model.seed}" min="1" max="99999999" style="width:82px;padding:4px 6px;border:2px solid #1E1713;border-radius:6px;background:#F7EEDB;font-weight:900;font-size:13px;"></label><button id="daily-seed-btn" type="button" class="storybook-btn" style="padding:5px 10px;font-size:12px;">DAILY SEED</button></div><div class="fx" style="gap:5px;">${breedBtns}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">${kpis}</div></div><div class="hud-pill fx-b" style="padding:5px 12px;"><div>${route}</div><b style="font-size:11px;color:#6B3E26;">WASD &middot; SPACE &middot; SHIFT &middot; E &middot; G &middot; CLICK</b></div></div>`;
   root.querySelectorAll('.breed-card').forEach((b) => b.addEventListener('click', () => callbacks.onSelectBreed(b.dataset.breed)));
+  root.querySelectorAll('.mode-chip').forEach((b) => b.addEventListener('click', () => callbacks.onSelectMode?.(b.dataset.mode)));
+  root.querySelector('#how-to-play-btn')?.addEventListener('click', () => callbacks.onToggleHelp?.());
   const seedInput = root.querySelector('#seed-input');
   root.querySelector('#daily-seed-btn')?.addEventListener('click', () => callbacks.onUseDailySeed());
   root.querySelector('#start-run-btn')?.addEventListener('click', () => callbacks.onStartRun(Math.max(1, Number(seedInput?.value) || model.seed || 1)));

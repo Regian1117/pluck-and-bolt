@@ -19,12 +19,12 @@ export function buildStage3CiderCellar(rng) {
 
   for (let x = config.startX + 230; x < config.endX - 200; x += config.barrelStep) {
     const bx = x + rng.range(-20, 20);
-    const by = rng.range(295, 530);
+    const by = rng.range(340, 535);
     covers.push(createCoverObject('barrel', bx, by, true));
   }
 
   for (let x = config.startX + 380; x < config.endX - 240; x += config.knifeStep) {
-    const ky = rng.range(320, 515);
+    const ky = rng.range(345, 520);
     const period = rng.range(2.2, 2.6);
     knives.push(createCarvingKnife(x, ky, 88, period, rng.range(0, 2)));
   }

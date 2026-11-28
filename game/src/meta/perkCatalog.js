@@ -18,16 +18,8 @@ export const PERK_CATALOG = Object.freeze([
   { id: 'smoke_signal_plume', name: 'Smoke-Signal Plume', category: 'Stealth', mod: { decoyCdReducePct: 0.20, hideBonusSec: 0.8 } },
   { id: 'hearth_hopper', name: 'Hearth Hopper', category: 'Aerial', mod: { flutterBonus: 0.12 } },
 ]);
-
 export function applyPerkEffects(ownedIds = []) {
-  const out = { speedPct: 0, sprintBonus: 0, staminaBonus: 0, drainReducePct: 0, regenPct: 0, jumpPct: 0, flutterBonus: 0, hideBonusSec: 0, decoyCdReducePct: 0, extraAirFlap: 0, extraInvuln: 0, styleMult: 0, pepperCloudDecoy: false, gravySlide: false };
-  for (const id of ownedIds) {
-    const p = PERK_CATALOG.find((x) => x.id === id);
-    if (!p) continue;
-    for (const [k, v] of Object.entries(p.mod)) {
-      if (typeof v === 'boolean') out[k] = out[k] || v;
-      else if (typeof v === 'number' && k in out) out[k] += v;
-    }
-  }
+  const out={speedPct:0,sprintBonus:0,staminaBonus:0,drainReducePct:0,regenPct:0,jumpPct:0,flutterBonus:0,hideBonusSec:0,decoyCdReducePct:0,extraAirFlap:0,extraInvuln:0,styleMult:0,pepperCloudDecoy:false,gravySlide:false};
+  for(const id of ownedIds){const p=PERK_CATALOG.find((x)=>x.id===id);if(!p)continue;for(const[k,v]of Object.entries(p.mod)){if(typeof v==='boolean')out[k]=out[k]||v;else if(typeof v==='number'&&k in out)out[k]+=v;}}
   return out;
 }

@@ -1,4 +1,5 @@
-export function createRoastingOven(x, y, phase = 0, cycleSec = 3.2) {
+export function createRoastingOven(x, y, phase, cycleSec) {
+  phase = phase ?? 0; cycleSec = cycleSec ?? 3.2;
   return {
     type: 'oven',
     x,

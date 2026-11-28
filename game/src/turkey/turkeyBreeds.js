@@ -5,10 +5,10 @@ export const TURKEY_BREEDS = Object.freeze([
   { id: 'duchess', name: 'Duchess', plumage: '#8F3230', accent: '#FFE599', stats: { baseSpeed: 240, sprintMult: 1.50, maxStamina: 112, staminaDrain: 30, staminaRegen: 28, jumpVelocity: 465, flutterGravityMult: 0.30, hideDuration: 3.6, decoyCooldown: 3.1, extraFeathers: 1 } },
 ]);
 
-export function getBreedById(id) { return TURKEY_BREEDS.find((b) => b.id === id) || TURKEY_BREEDS[0]; }
+export function getBreedById(breedId) { return TURKEY_BREEDS.find((b) => b.id === breedId) || TURKEY_BREEDS[0]; }
 
-export function getBreedStats(id, mods = {}) {
-  const s = getBreedById(id).stats;
+export function getBreedStats(breedId, modifiers = {}) {
+  const s = getBreedById(breedId).stats; const mods = modifiers;
   return {
     ...s,
     baseSpeed: s.baseSpeed * (1 + (mods.speedPct || 0)), sprintMult: s.sprintMult + (mods.sprintBonus || 0),

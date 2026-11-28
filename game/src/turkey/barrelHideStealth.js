@@ -1,4 +1,5 @@
-export function updateBarrelHideStealth(t, input, covers, stats, dt) {
+export function updateBarrelHideStealth(turkey, input, covers, stats, dt) {
+  const t = turkey;
   if (t.hideCooldown > 0) {
     t.hideCooldown = Math.max(0, t.hideCooldown - dt);
   }

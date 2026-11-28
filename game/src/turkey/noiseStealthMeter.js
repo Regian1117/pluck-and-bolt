@@ -7,7 +7,8 @@ export function createNoiseStealthState() {
   };
 }
 
-export function updateNoiseStealthMeter(ns, turkey, input, jumped, landed, threwDecoy, dt = 1 / 60) {
+export function updateNoiseStealthMeter(noiseState, turkey, input, jumped, landed, threwDecoy, dt = 1 / 60) {
+  const ns = noiseState;
   let target = 14;
   if (turkey.hidingIn) {
     target = 0;

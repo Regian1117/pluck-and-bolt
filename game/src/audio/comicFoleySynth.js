@@ -12,6 +12,7 @@ export function createComicFoleySynth(mixer) {
 
   return {
     gobble() { tone(520, 390, 0.08, 'sawtooth', 0.18); setTimeout(() => tone(470, 610, 0.11, 'triangle', 0.2), 65); },
+    chime() { tone(740, 1180, 0.14, 'triangle', 0.24); setTimeout(() => tone(980, 1480, 0.16, 'sine', 0.22), 70); },
     flutter: () => tone(280, 560, 0.12, 'sine', 0.22),
     decoy: () => tone(420, 790, 0.14, 'triangle', 0.22),
     hide: () => tone(290, 145, 0.15, 'sine', 0.22),

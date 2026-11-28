@@ -2,7 +2,8 @@ export function createRunTelemetry() {
   return { elapsedSec: 0, sampleTimer: 0, samples: [], stageTimes: [0, 0, 0, 0, 0], totalCloseShaves: 0, totalVaults: 0, totalDecoys: 0, feathersLost: 0 };
 }
 
-export function sampleRunTelemetry(tel, state, dt) {
+export function sampleRunTelemetry(telemetry, state, dt) {
+  const tel = telemetry;
   tel.elapsedSec += dt;
   tel.stageTimes[Math.min(4, Math.max(0, state.stageIndex || 0))] += dt;
   tel.sampleTimer += dt;
@@ -13,7 +14,8 @@ export function sampleRunTelemetry(tel, state, dt) {
   }
 }
 
-export function summarizeTelemetry(tel) {
+export function summarizeTelemetry(telemetry) {
+  const tel = telemetry;
   const minDist = tel.samples.reduce((m, s) => Math.min(m, s.jedDist), 999);
   return {
     elapsedSec: Number(tel.elapsedSec.toFixed(1)), stageTimes: tel.stageTimes.map((t) => Number(t.toFixed(1))),
