@@ -8,7 +8,7 @@ export function createBarkSystem() {
 const BARK_LINES = {
   jed_spot: [
     'Hold it right there, supper!',
-    'My roaster pan is preheatin!',
+    'My roaster pan is preheating!',
     'You ain\'t flyin\' out this holler!',
   ],
   jed_decoy: [

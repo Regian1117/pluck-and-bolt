@@ -1,4 +1,3 @@
-import { GAME_STATES } from '../core/stateMachine.js';
 import { DECISION_POOL } from '../meta/midRunDecisions.js';
 export function applyDeterministicShot(engine, rawShot, seed = 1) {
   const shot = String(rawShot || '').toLowerCase();
@@ -7,9 +6,9 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
   if (shot === 'title-campaign' || shot === 'start') {
     engine.prepareTitleDiorama(seed);
     engine.sm.reset();
-    engine.turkey.x = 480;
+    engine.turkey.x = 505;
     engine.turkey.y = 365;
-    engine.turkey.z = 22;
+    engine.turkey.z = 24;
     engine.farmer.x = 235;
     engine.farmer.y = 372;
     engine.farmer.mode = 'CHASE';
@@ -20,12 +19,13 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
 
   if (shot === 'play-hero' || shot === 'play') {
     engine.startRun(seed, { skipAudio: true });
+    engine.frozenShot = true;
     engine.route.currentStageIndex = 3;
     const stage = engine.route.stages[3];
     engine.route.maxDistancePx = 7680;
     engine.turkey.x = 7680;
-    engine.turkey.y = 336;
-    engine.turkey.z = 58;
+    engine.turkey.y = 354;
+    engine.turkey.z = 62;
     engine.turkey.vz = 110;
     engine.turkey.grounded = false;
     engine.turkey.fluttering = true;
@@ -34,21 +34,22 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
     engine.turkey.sprinting = true;
     engine.turkey.facing = 1;
 
+    stage.freedomGateX = 8240;
     stage.ovens = [
-      { type: 'oven', x: 7755, y: 356, width: 72, height: 54, phase: 2.35, cycleSec: 2.9, state: 'ROASTING', heatRadius: 96, vaulted: false, closeShaved: false },
-      ...stage.ovens.filter((o) => Math.abs(o.x - 7755) > 220),
+      { type: 'oven', x: 7778, y: 378, width: 72, height: 54, phase: 2.35, cycleSec: 2.9, state: 'ROASTING', heatRadius: 96, vaulted: false, closeShaved: false },
+      ...stage.ovens.filter((o) => Math.abs(o.x - 7778) > 260),
     ];
     stage.knives = [
-      { type: 'knife', x: 7865, y: 318, sweepRadius: 88, period: 2.25, phase: 1.15, angle: 0.3, bladeX: 7865 + Math.cos(0.3) * 88, bladeY: 318 + Math.sin(0.3) * 60, activeSwing: true, telegraphing: false, closeShaved: false },
-      ...stage.knives.filter((k) => Math.abs(k.x - 7865) > 220),
+      { type: 'knife', x: 7935, y: 326, sweepRadius: 88, period: 2.25, phase: 1.15, angle: 0.3, bladeX: 7935 + Math.cos(0.3) * 88, bladeY: 326 + Math.sin(0.3) * 60, activeSwing: true, telegraphing: false, closeShaved: false },
+      ...stage.knives.filter((k) => Math.abs(k.x - 7935) > 260),
     ];
     stage.spills = [
-      { type: 'gravy', x: 7605, y: 425, radius: 50, farmerTrippedCooldown: 0 },
-      ...stage.spills.filter((s) => Math.abs(s.x - 7605) > 160),
+      { type: 'gravy', x: 7600, y: 440, radius: 50, farmerTrippedCooldown: 0 },
+      ...stage.spills.filter((s) => Math.abs(s.x - 7600) > 180),
     ];
 
-    engine.farmer.x = 7488;
-    engine.farmer.y = 352;
+    engine.farmer.x = 7475;
+    engine.farmer.y = 368;
     engine.farmer.mode = 'CHASE';
     engine.farmer.lungeState = 'WINDUP';
     engine.farmer.lungeTimer = 0.25;
@@ -64,9 +65,9 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
     engine.decisions.timer = 4.2;
 
     engine.callouts.length = 0;
-    engine.callouts.push({ text: 'CLOSE SHAVE! +500', x: 7728, y: 232, vy: -20, ttl: 1.0, maxTtl: 1.15, tone: 'butter' });
+    engine.callouts.push({ text: 'CLOSE SHAVE! +500', x: 7830, y: 242, vy: -20, ttl: 1.0, maxTtl: 1.15, tone: 'butter' });
     engine.barks.active = [
-      { speaker: 'jed', text: 'My roaster pan is preheatin!', ttl: 2.1, maxTtl: 2.3 },
+      { speaker: 'jed', text: 'My roaster pan is preheating!', ttl: 2.1, maxTtl: 2.3 },
       { speaker: 'barnaby', text: 'Too crispy to catch!', ttl: 2.1, maxTtl: 2.3 },
     ];
 
@@ -87,6 +88,7 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
 
   if (shot === 'hideout-refit') {
     engine.startRun(seed, { skipAudio: true });
+    engine.frozenShot = true;
     engine.ownedPerks = ['greased_feathers', 'pepper_cloud_decoy'];
     engine.turkey.feathers = 2;
     engine.stageScores = [1840, 2260, 2620, 0];
@@ -101,6 +103,7 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
   if (shot === 'endgame-ledger' || shot === 'end' || shot === 'caught') {
     const escaped = shot !== 'caught';
     engine.startRun(seed, { skipAudio: true });
+    engine.frozenShot = true;
     engine.ownedPerks = ['greased_feathers', 'double_flutter', 'plumage_flare'];
     engine.telemetry.samples = [
       { t: 0, meters: 0, jedDist: 230, streak: 1 },
