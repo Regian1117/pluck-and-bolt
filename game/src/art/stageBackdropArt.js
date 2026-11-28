@@ -44,7 +44,7 @@ function drawKitchen(ctx,wb,t,FN){
   ctx.fillStyle='#F3DFBE';ctx.fillRect(0,56,1024,wb-56);ctx.strokeStyle=K;ctx.lineWidth=2.8;box(ctx,0,310,1024,wb-310,'#DFC092');
   for(let vx=32;vx<1024;vx+=48)ln(ctx,vx,310,vx,wb,'rgba(30,23,19,0.18)',1.5);
   box(ctx,0,54,1024,14,'#6B3E26');const bc=[O,R,G,S];for(let bx=24;bx<1000;bx+=42)tri(ctx,bx,68,bx+18,90,bx+36,68,bc[M.floor(bx/42)%4],1);
-  box(ctx,382,182,266,wb-182,'#B85A3A');for(let by=202;by<wb;by+=20){ln(ctx,382,by,648,by,'rgba(30,23,19,0.22)',1.5);for(let bx=398+((by/20)%2)*22;bx<642;bx+=44)ln(ctx,bx,by-20,bx,by,'rgba(30,23,19,0.18)',1.4);}
+  ctx.fillStyle='#F2D8AE';ctx.fillRect(382,182,266,wb-182);for(let by=202;by<wb;by+=20){ln(ctx,382,by,648,by,'rgba(168,94,56,0.16)',1.4);for(let bx=398+((by/20)%2)*22;bx<642;bx+=44)ln(ctx,bx,by-20,bx,by,'rgba(168,94,56,0.16)',1.4);}
   ctx.strokeStyle=K;ctx.lineWidth=2.8;box(ctx,26,86,166,140,'#F9DB9E');dot(ctx,84,148,25,O,0);dot(ctx,134,134,24,R,0);dot(ctx,112,178,20,S,0);
   ln(ctx,109,86,109,226,K,3);ln(ctx,26,156,192,156,K,3);box(ctx,18,226,182,10,'#8F5A36');
   [22,168].forEach((cx)=>{box(ctx,cx,86,26,140,C);ctx.fillStyle=R;for(let gy=88;gy<224;gy+=16)ctx.fillRect(cx+((gy/16)%2)*12,gy,13,14);});

@@ -1,5 +1,5 @@
-export function createKeyboardMouseInput(canvas, targetWin) {
-  const targetWindow = targetWin ?? globalThis.window;
+export function createKeyboardMouseInput(canvas, win) {
+  const targetWindow = win ?? globalThis.window;
   const held = new Set(); const pressed = new Set(); const ptr = { sx: 512, sy: 320, wx: 512, wy: 320, clicked: false };
   const MAP = { KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',ShiftLeft:'sprint',ShiftRight:'sprint',KeyE:'hide',KeyG:'taunt',KeyN:'ngplus',Digit1:'choice1',Numpad1:'choice1',Digit2:'choice2',Numpad2:'choice2',KeyM:'mute',KeyR:'restart',Enter:'confirm',Escape:'pause',KeyP:'pause' };
   const onKD = (e) => { const a = MAP[e.code]; if (!a) return; if ('up down left right jump'.includes(a)) e.preventDefault(); if (!held.has(a)) pressed.add(a); held.add(a); };

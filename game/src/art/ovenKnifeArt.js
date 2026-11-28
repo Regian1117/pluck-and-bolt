@@ -35,8 +35,13 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
   for(const c of clouds){ctx.save();ctx.globalAlpha=M.min(0.65,c.ttl*0.3);ell(ctx,c.x-camX,c.y-14,c.radius*0.72,c.radius*0.72,c.type==='pepper'?'#D95D24':'#F7EEDB',2.5);ctx.restore();}
 }
 function drawFloorBlaze(ctx,roasting,t){
-  const sw=M.sin(t*15)*6;[[R,118,70],[O,94,58],[G,64,46]].forEach(([col,w,h],idx)=>{ctx.fillStyle=col;ctx.globalAlpha=roasting?0.92:0.52;ctx.beginPath();ctx.moveTo(-w*0.6,12);for(let i=-3;i<=3;i+=1)ctx.lineTo(i*(w/3.4)+(i%2?sw:0),i%2===0?h:h-18+idx*3);ctx.fill();});
-  ctx.globalAlpha=1;for(let i=0;i<6;i+=1){ctx.fillStyle=i%2?O:G;ctx.beginPath();ctx.arc(-66+i*26+sw*0.4,24+(i%3)*14,3,0,tau);ctx.fill();}
+  const sw=M.sin(t*15)*6;ctx.strokeStyle=K;ctx.lineWidth=2.4;
+  [[R,116,72,1],[O,92,58,0],[G,62,44,0]].forEach(([col,w,h,st])=>{
+    const hw=w*0.58;ctx.fillStyle=col;ctx.globalAlpha=roasting?0.94:0.54;ctx.beginPath();ctx.moveTo(-hw,10);
+    ctx.quadraticCurveTo(-hw*0.9,h*0.75,-hw*0.45+sw*0.4,h*0.92);ctx.quadraticCurveTo(-hw*0.2,h*0.52,sw*0.5,h);
+    ctx.quadraticCurveTo(hw*0.24,h*0.54,hw*0.48-sw*0.4,h*0.9);ctx.quadraticCurveTo(hw*0.92,h*0.74,hw,10);ctx.closePath();ctx.fill();if(st)ctx.stroke();
+  });
+  ctx.globalAlpha=1;for(let i=0;i<6;i+=1){ctx.fillStyle=i%2?O:G;ctx.beginPath();ctx.arc(-62+i*25+sw*0.4,24+(i%3)*14,3.2,0,tau);ctx.fill();}
 }
 function drawCagedPoult(ctx,x,y,freed,t){
   ctx.save();ctx.translate(x,y);ctx.strokeStyle=K;ctx.lineWidth=2.6;if(freed)ell(ctx,0,-10,42,30,'rgba(255,216,122,0.34)',0);
