@@ -1,0 +1,139 @@
+:root {
+  --cream: #F7EEDB;
+  --parchment: #EFE0C1;
+  --ink: #1E1713;
+  --pumpkin: #D95D24;
+  --crimson: #B8292F;
+  --sage: #4A6B49;
+  --butter: #FFD87A;
+  --shadow: rgba(30, 23, 19, 0.28);
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --font-ui: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #3B281E 0%, #1E1713 100%);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.stage-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.canvas-frame {
+  position: relative;
+  width: min(100%, calc((100vh - 16px) * 1.6));
+  max-width: 1280px;
+  aspect-ratio: 16 / 10;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 0 3px var(--butter);
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.hud-root, .overlay-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay-root.interactive, .hud-root .interactive {
+  pointer-events: auto;
+}
+
+.storybook-card {
+  background: linear-gradient(180deg, var(--cream) 0%, var(--parchment) 100%);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 5px 0 var(--ink);
+  color: var(--ink);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+
+.storybook-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.storybook-btn {
+  appearance: none;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--butter);
+  color: var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 80ms ease, background 120ms ease;
+}
+
+.storybook-btn:hover {
+  background: var(--pumpkin);
+  color: var(--cream);
+}
+
+.storybook-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.storybook-btn.primary {
+  background: var(--pumpkin);
+  color: var(--cream);
+}
+
+.storybook-btn.primary:hover {
+  background: var(--crimson);
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

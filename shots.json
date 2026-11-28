@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  { "name": "1-play-hero.jpg", "query": "?shot=play-hero&seed=1" },
+  { "name": "2-title-campaign.jpg", "query": "?shot=title-campaign&seed=1" },
+  { "name": "3-hideout-refit.jpg", "query": "?shot=hideout-refit&seed=1" },
+  { "name": "4-endgame-ledger.jpg", "query": "?shot=endgame-ledger&seed=1" }
 ]

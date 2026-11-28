@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLUCK &amp; BOLT: Escape from Hearth Hollow</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/storybook.css">
+</head>
+<body>
+  <main id="stage-shell" class="stage-shell">
+    <div id="canvas-frame" class="canvas-frame">
+      <canvas id="game-canvas" width="1024" height="640" aria-label="Pluck and Bolt game canvas"></canvas>
+      <div id="hud-root" class="hud-root"></div>
+      <div id="overlay-root" class="overlay-root"></div>
+      <div id="sr-status" class="sr-only" aria-live="polite"></div>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
