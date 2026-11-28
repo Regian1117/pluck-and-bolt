@@ -1,6 +1,5 @@
 export function drawTurkeySprite(ctx, t, breed, camX, timeSec, scaleOverride = 1) {
-  const sx = t.x - camX;
-  const bodyY = t.y - t.z;
+  const sx = t.x - camX; const bodyY = t.y - t.z;
   if (t.hidingIn) { drawBarrelPeek(ctx, t.hidingIn.x - camX, t.hidingIn.y); return; }
 
   ctx.save();
@@ -12,23 +11,22 @@ export function drawTurkeySprite(ctx, t, breed, camX, timeSec, scaleOverride = 1
   if (t.sprinting || t.vaultTimer > 0) {
     ctx.strokeStyle = '#FFD87A'; ctx.lineWidth = 3.5;
     for (let i = 0; i < 4; i += 1) {
-      const fx = sx - t.facing * (44 + i * 16);
-      const fy = bodyY - 26 + i * 13;
+      const fx = sx - t.facing * (44 + i * 16); const fy = bodyY - 26 + i * 13;
       ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx - t.facing * 18, fy); ctx.stroke();
       ctx.fillStyle = i % 2 === 0 ? '#D95D24' : '#FFD87A';
       ctx.beginPath(); ctx.ellipse(fx - 12, fy + 4, 7, 3, -0.3 + i * 0.2, 0, Math.PI * 2); ctx.fill();
     }
   }
 
-  const sc = 1.88 * scaleOverride;
   ctx.translate(sx, bodyY - 12 * scaleOverride);
-  ctx.scale(t.facing * t.squashX * sc, t.squashY * sc);
+  ctx.scale(t.facing * t.squashX * 1.88 * scaleOverride, t.squashY * 1.88 * scaleOverride);
 
-  const stride = Math.sin(t.stridePhase) * (t.grounded ? 8 : 5);
+  const air = !t.grounded;
+  const kick = air ? Math.sin(timeSec * 28) * 6 : Math.sin(t.stridePhase) * 8;
   ctx.strokeStyle = '#23140D'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(-5 - stride, 19); ctx.moveTo(5, 8); ctx.lineTo(6 + stride, 19); ctx.stroke();
-  ell(ctx, -5 - stride, 19, 5.5, 2.5, '#F29F3D', 2.2);
-  ell(ctx, 6 + stride, 19, 5.5, 2.5, '#F29F3D', 2.2);
+  ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(-6 - kick, air ? 16 : 19); ctx.moveTo(5, 8); ctx.lineTo(6 + kick, air ? 14 : 19); ctx.stroke();
+  ell(ctx, -6 - kick, air ? 16 : 19, 6, 2.6, '#F29F3D', 2.2);
+  ell(ctx, 6 + kick, air ? 14 : 19, 6, 2.6, '#F29F3D', 2.2);
 
   const bands = ['#5A2D18', '#B8292F', '#D95D24', '#FFD87A', '#D95D24', '#B8292F'];
   for (let i = 0; i < bands.length; i += 1) {
@@ -49,6 +47,8 @@ export function drawTurkeySprite(ctx, t, breed, camX, timeSec, scaleOverride = 1
   ctx.save(); ctx.translate(-1, -2);
   ctx.rotate(t.fluttering ? Math.sin(timeSec * 36) * 0.85 - 0.55 : Math.sin(t.stridePhase * 1.3) * 0.18);
   ell(ctx, -2, 4, 13, 7, '#5A2D18', 2.4);
+  ctx.strokeStyle = '#FFD87A'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(-4, 5, 7, 0.4, 2.3); ctx.arc(-8, 4, 5, 0.6, 2.4); ctx.stroke();
   ctx.restore();
 
   ell(ctx, 14, -15, 10, 10, '#4B677E', 2.8);
@@ -62,8 +62,8 @@ export function drawTurkeySprite(ctx, t, breed, camX, timeSec, scaleOverride = 1
   ell(ctx, 17, -17, 4.8, 4.8, '#F7EEDB', 2.4);
   ctx.fillStyle = '#23140D'; ctx.beginPath(); ctx.arc(18.6, -17, 2.2, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#F7EEDB'; ctx.beginPath(); ctx.arc(19.4, -18, 0.9, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#23140D'; ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.moveTo(12, -23); ctx.lineTo(21, -21); ctx.stroke();
+  ctx.strokeStyle = '#23140D'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(11, -24); ctx.lineTo(22, -20); ctx.stroke();
   ctx.restore();
 }
 

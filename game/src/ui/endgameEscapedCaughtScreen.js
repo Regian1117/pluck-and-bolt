@@ -19,11 +19,11 @@ export function renderEndgameScreen(root, s, callbacks) {
     <div class="fc" style="height:100%;justify-content:space-between;padding:8px 16px;">
       <div class="fc" style="align-items:flex-start;">
         <h1 class="woodblock-hero" style="font-size:clamp(50px,6.4vw,70px);color:${esc ? '#F7EEDB' : '#FFD87A'};">${esc ? 'ESCAPED!' : 'CAUGHT!'}</h1>
-        <div class="hud-pill" style="margin-top:4px;background:#23140D;color:#FFD87A;font-size:13px;">${esc ? "Jed's having pumpkin soup tonight." : 'Out of the frying pan, into the stockpot.'}</div>
+        <div class="hud-pill" style="margin-top:4px;background:#23140D;color:#FFD87A;font-size:13px;">${esc ? "Hearth Hollow's serving roasted squash tonight." : 'Out of the frying pan, into the stockpot.'}</div>
       </div>
       <div style="width:100%;max-width:976px;margin:0 auto;display:grid;grid-template-columns:1.03fr 1fr;gap:12px;align-items:stretch;">
         <div class="storybook-card fc" style="padding:10px 12px;gap:7px;justify-content:space-between;">
-          <div class="fx-b"><span style="font-size:13px;font-weight:900;">THE CHASE &middot; WHAT HAPPENED</span><span class="badge-pill" style="background:#FFD87A;">${s.meters}/750m</span></div>
+          <div class="fx-b"><span style="font-size:13px;font-weight:900;">ESCAPE TELEMETRY &middot; 5-STAGE ROUTE</span><span class="badge-pill" style="background:#FFD87A;">${s.meters}/750m</span></div>
           <canvas id="telemetry-chart-canvas" width="440" height="116" style="width:100%;height:auto;border-radius:7px;"></canvas>
           <div class="fc" style="background:#EFE0C1;border:2px solid #23140D;border-radius:8px;padding:6px 9px;gap:4px;">
             <div class="fx-b"><span style="font-size:11.5px;font-weight:900;color:#6B3E26;">RUN LOG</span><span class="badge-pill" style="background:#B8292F;color:#F7EEDB;">CAUGHT! ROASTER POT</span></div>

@@ -26,26 +26,12 @@ export function createRunFeatTracker() {
 }
 
 export function evaluateRunFeats(t, s) {
-  const e = [];
-  if (t.jumped) e.push('first_feather_flight');
-  if (t.hid) e.push('barrel_bandit');
-  if (t.luredJed) e.push('decoy_duper');
-  if (t.jedSlipped) e.push('gravy_guffaw');
-  if (t.maxStreak >= 3) e.push('close_shave_ace');
-  if (t.maxStreak >= 5) e.push('streak_legend');
-  if (t.ovenVaults >= 1) e.push('oven_vaulter');
-  if (t.knifeDodges >= 3) e.push('blade_dancer');
-  if (t.jarStuns >= 1) e.push('spice_alchemist');
-  if (s.stagesCleared >= 1) e.push('farmyard_sprinter');
-  if (s.stagesCleared >= 2) e.push('barn_breaker');
-  if (s.stagesCleared >= 3) e.push('cellar_sneak');
-  if (s.stagesCleared >= 4) e.push('pantry_phantom');
-  if (s.escaped) e.push('freedom_flier');
-  if (s.escaped && s.feathersLost === 0) e.push('untouched_plumage');
-  if (t.decisionsMade >= 2) e.push('tactical_turkey');
-  if (s.perksCount >= 3) e.push('perk_collector');
-  if (s.totalScore >= 5000) e.push('high_roller_5k');
-  if (s.totalScore >= 10000) e.push('legendary_10k');
-  if (s.stagesCleared >= 2 || s.totalScore >= 8000) e.push('cinder_unlocker');
-  return e;
+  const checks = [
+    t.jumped, t.hid, t.luredJed, t.jedSlipped, t.maxStreak >= 3, t.maxStreak >= 5,
+    t.ovenVaults >= 1, t.knifeDodges >= 3, t.jarStuns >= 1,
+    s.stagesCleared >= 1, s.stagesCleared >= 2, s.stagesCleared >= 3, s.stagesCleared >= 4,
+    s.escaped, s.escaped && s.feathersLost === 0, t.decisionsMade >= 2, s.perksCount >= 3,
+    s.totalScore >= 5000, s.totalScore >= 10000, s.stagesCleared >= 2 || s.totalScore >= 8000,
+  ];
+  return COMIC_FEATS.filter((_, i) => checks[i]).map((f) => f.id);
 }

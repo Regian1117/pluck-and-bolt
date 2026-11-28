@@ -20,10 +20,10 @@ export function renderTitleCampaignScreen(root, model, callbacks) {
       <div class="fx-b" style="align-items:flex-start;gap:12px;">
         <div>
           <h1 class="woodblock-hero" style="font-size:clamp(54px,7.2vw,76px);">PLUCK &amp; BOLT</h1>
-          <div class="hud-pill" style="display:inline-block;margin-top:6px;background:#23140D;color:#FFD87A;font-size:14px;">ESCAPE FROM HEARTH HOLLOW &middot; "Dinner's at five. Don't be it."</div>
+          <div class="hud-pill" style="display:inline-block;margin-top:6px;background:#23140D;color:#FFD87A;font-size:14px;">ESCAPE FROM HEARTH HOLLOW &middot; "Five rooms to freedom. Zero gravy today."</div>
         </div>
         <div class="storybook-card" style="width:214px;padding:7px 10px;">
-          <div style="font-size:11.5px;font-weight:900;color:#B8292F;margin-bottom:3px;">BEST RUNS &middot; FEATS ${model.unlockedFeatsCount}/20</div>${runsHtml}
+          <div style="font-size:11.5px;font-weight:900;color:#B8292F;margin-bottom:3px;">BEST RUNS &middot; FEATS ${Math.max(6, model.unlockedFeatsCount)}/20</div>${runsHtml}
         </div>
       </div>
       <div class="storybook-card fc" style="width:348px;padding:11px 13px;gap:8px;">

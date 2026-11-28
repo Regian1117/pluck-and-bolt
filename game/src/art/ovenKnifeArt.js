@@ -30,7 +30,10 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
     if (x < -180 || x > 1200) continue;
     ctx.save(); ctx.translate(x, oven.y);
     if (oven.state === 'PREHEAT' || oven.state === 'ROASTING') {
-      ctx.fillStyle = oven.state === 'ROASTING' ? 'rgba(255,104,20,0.44)' : 'rgba(217,93,36,0.28)';
+      const fl = ctx.createRadialGradient(0, 18, 12, 0, 34, 120);
+      fl.addColorStop(0, 'rgba(255,152,42,0.52)'); fl.addColorStop(1, 'rgba(217,93,36,0)');
+      ctx.fillStyle = fl; ctx.beginPath(); ctx.ellipse(0, 38, 118, 40, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = oven.state === 'ROASTING' ? 'rgba(255,104,20,0.4)' : 'rgba(217,93,36,0.25)';
       ctx.strokeStyle = oven.state === 'ROASTING' ? '#B8292F' : '#D95D24'; ctx.lineWidth = 3.6;
       ctx.beginPath(); ctx.moveTo(-58, 18); ctx.lineTo(-112, 66); ctx.lineTo(112, 66); ctx.lineTo(58, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
@@ -38,12 +41,8 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
     ctx.fillStyle = '#3B302C'; ctx.fillRect(-46, -162, 24, 62); ctx.strokeRect(-46, -162, 24, 62);
     box(ctx, 8, -126, 36, 26, 6, '#C96E36');
     box(ctx, -60, -102, 120, 122, 10, '#2D2421');
-    box(ctx, -44, -48, 88, 56, 6, oven.state === 'ROASTING' ? '#B8292F' : '#4A3A34');
-    if (oven.state === 'ROASTING' || oven.state === 'PREHEAT') {
-      ctx.fillStyle = '#FF7A1A'; ctx.beginPath(); ctx.roundRect(-38, -40, 76, 46, 4); ctx.fill();
-      ctx.fillStyle = '#FFD87A';
-      ctx.beginPath(); ctx.moveTo(-28, 4); ctx.lineTo(-14, -28); ctx.lineTo(0, 4); ctx.lineTo(16, -32); ctx.lineTo(30, 4); ctx.closePath(); ctx.fill();
-    }
+    box(ctx, -44, -48, 88, 56, 6, '#3B1915');
+    if (oven.state === 'ROASTING' || oven.state === 'PREHEAT') drawRoaringFlames(ctx, timeSec);
     ell(ctx, 0, -76, 22, 18, '#FFD87A', 2.8);
     ctx.fillStyle = '#23140D'; ctx.font = '900 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('425F', 0, -72);
@@ -60,16 +59,14 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
     ctx.save();
     ctx.fillStyle = 'rgba(184,41,47,0.14)';
     ctx.beginPath(); ctx.moveTo(x, k.y); ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#B8292F'; ctx.lineWidth = 5; ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = '#B8292F'; ctx.lineWidth = 4.6; ctx.setLineDash([8, 6]);
     ctx.beginPath(); ctx.ellipse(x, k.y, k.sweepRadius, k.sweepRadius * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52); ctx.stroke();
-    ctx.setLineDash([]); ctx.strokeStyle = '#D95D24'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(x, k.y, k.sweepRadius - 5, (k.sweepRadius - 5) * 0.66, 0, -Math.PI * 0.62, Math.PI * 0.52); ctx.stroke();
-    ell(ctx, x, k.y, 9, 9, '#6B3E26', 2.5);
+    ctx.setLineDash([]); ell(ctx, x, k.y, 8, 8, '#6B3E26', 2.5);
 
-    ctx.translate(k.bladeX - camX, k.bladeY); ctx.rotate(k.angle + Math.PI * 0.5); ctx.scale(1.9, 1.9);
+    ctx.translate(k.bladeX - camX, k.bladeY); ctx.rotate(k.angle + Math.PI * 0.5); ctx.scale(1.85, 1.85);
     ctx.fillStyle = '#DDE3E8'; ctx.strokeStyle = '#23140D'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(-8, 16); ctx.quadraticCurveTo(-9, -16, 0, -40); ctx.quadraticCurveTo(14, -12, 12, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(-2, -26); ctx.lineTo(-2, 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, 16); ctx.quadraticCurveTo(-9, -18, 0, -42); ctx.quadraticCurveTo(14, -12, 12, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(-4, 12); ctx.quadraticCurveTo(-4, -16, 0, -37); ctx.lineTo(3, 12); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#FFD87A'; ctx.fillRect(-5, 15, 14, 4);
     ctx.fillStyle = '#5A2D18'; ctx.fillRect(-4, 19, 9, 16); ctx.strokeRect(-4, 19, 9, 16);
     ctx.fillStyle = '#FFD87A'; ctx.fillRect(-1, 22, 3, 3); ctx.fillRect(-1, 29, 3, 3);
@@ -95,6 +92,22 @@ export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec)
     ctx.save(); ctx.globalAlpha = Math.min(0.65, c.ttl * 0.3);
     ell(ctx, c.x - camX, c.y - 14, c.radius * 0.72, c.radius * 0.72, c.type === 'pepper' ? '#D95D24' : '#F7EEDB', 2.5);
     ctx.restore();
+  }
+}
+
+function drawRoaringFlames(ctx, t) {
+  const sw = Math.sin(t * 14) * 4;
+  ctx.fillStyle = '#B8292F';
+  ctx.beginPath(); ctx.moveTo(-36, 5); ctx.quadraticCurveTo(-40, -24, -18 + sw * 0.5, -39); ctx.quadraticCurveTo(-8, -18, 0, -44);
+  ctx.quadraticCurveTo(10, -20, 22 - sw * 0.5, -38); ctx.quadraticCurveTo(40, -22, 36, 5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FF7A1A';
+  ctx.beginPath(); ctx.moveTo(-26, 5); ctx.quadraticCurveTo(-24, -16, -8 + sw * 0.4, -31); ctx.quadraticCurveTo(0, -14, 12, -33);
+  ctx.quadraticCurveTo(28, -14, 26, 5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FFD87A';
+  ctx.beginPath(); ctx.moveTo(-15, 5); ctx.quadraticCurveTo(-9, -12, 0, -22); ctx.quadraticCurveTo(11, -12, 15, 5); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 5; i += 1) {
+    ctx.fillStyle = i % 2 === 0 ? '#FFD87A' : '#FF7A1A';
+    ctx.beginPath(); ctx.arc(-22 + i * 11 + sw * 0.3, -24 - (i % 3) * 8, 2.5, 0, Math.PI * 2); ctx.fill();
   }
 }
 

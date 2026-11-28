@@ -49,8 +49,7 @@ export function drawStageBackdrop(ctx, stage, camX, timeSec, opts = {}) {
 
 function drawPosterVista(ctx, st, t) {
   const sky = ctx.createLinearGradient(0, 0, 0, 390);
-  sky.addColorStop(0, st === 'ESCAPED' ? '#FFE29A' : '#F9D898');
-  sky.addColorStop(1, '#F3A95D');
+  sky.addColorStop(0, st === 'ESCAPED' ? '#FFE29A' : '#F9D898'); sky.addColorStop(1, '#F3A95D');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, 1024, 640);
   ctx.save();
   const sx = st === 'ESCAPED' ? 512 : 660; const sy = st === 'ESCAPED' ? 210 : 185;
@@ -63,8 +62,7 @@ function drawPosterVista(ctx, st, t) {
   ctx.fillStyle = '#FFD87A'; ctx.beginPath(); ctx.arc(sx, sy, 62, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#3B583A';
   for (let px = -20; px < 1060; px += 52) {
-    const h = 76 + (px * 7 % 48);
-    ctx.beginPath(); ctx.moveTo(px, 315); ctx.lineTo(px + 26, 315 - h); ctx.lineTo(px + 52, 315); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(px, 315); ctx.lineTo(px + 26, 239 - (px * 7 % 48)); ctx.lineTo(px + 52, 315); ctx.closePath(); ctx.fill();
   }
   ctx.fillStyle = '#4A6B49'; ctx.beginPath(); ctx.moveTo(0, 325);
   ctx.quadraticCurveTo(320, 275, 680, 315); ctx.quadraticCurveTo(880, 338, 1024, 295); ctx.lineTo(1024, 640); ctx.lineTo(0, 640); ctx.closePath(); ctx.fill();
@@ -72,9 +70,16 @@ function drawPosterVista(ctx, st, t) {
   ctx.beginPath(); ctx.moveTo(470, 640); ctx.quadraticCurveTo(560, 460, 745, 340); ctx.lineTo(790, 340); ctx.quadraticCurveTo(720, 480, 710, 640); ctx.closePath(); ctx.fill(); ctx.stroke();
 
   const hx = st === 'ESCAPED' ? 68 : 710; const hy = st === 'ESCAPED' ? 196 : 210;
+  box(ctx, hx + 114, hy - 10, 18, 36, '#8A4230');
+  ctx.fillStyle = 'rgba(247,238,219,0.75)';
+  [0, 1, 2].forEach((i) => { ctx.beginPath(); ctx.arc(hx + 124 + i * 10, hy - 20 - i * 13, 8 + i * 3, 0, Math.PI * 2); ctx.fill(); });
   box(ctx, hx, hy + 46, 152, 92, '#F7EEDB');
   ctx.fillStyle = '#B8292F'; ctx.beginPath(); ctx.moveTo(hx - 14, hy + 48); ctx.lineTo(hx + 76, hy); ctx.lineTo(hx + 166, hy + 48); ctx.closePath(); ctx.fill(); ctx.stroke();
   box(ctx, hx + 54, hy + 78, 42, 60, '#23140D');
+  [hx + 16, hx + 110].forEach((wx) => {
+    box(ctx, wx, hy + 72, 26, 26, '#FFD87A');
+    ctx.beginPath(); ctx.moveTo(wx + 13, hy + 72); ctx.lineTo(wx + 13, hy + 98); ctx.moveTo(wx, hy + 85); ctx.lineTo(wx + 26, hy + 85); ctx.stroke();
+  });
   dot(ctx, hx + 28, hy + 132, 16, '#D95D24', 2.6); dot(ctx, hx + 138, hy + 134, 14, '#D95D24', 2.6);
   ctx.restore();
 }
@@ -110,11 +115,21 @@ function drawKitchen(ctx, wb, t) {
 }
 
 function drawBarnCellar(ctx, id, wb) {
-  ctx.fillStyle = id === 2 ? '#8A5430' : '#71442D'; ctx.fillRect(0, 74, 1024, wb - 74);
+  ctx.fillStyle = id === 2 ? '#8A5430' : '#71442D'; ctx.fillRect(0, 62, 1024, wb - 62);
+  ctx.strokeStyle = 'rgba(35,20,13,0.35)'; ctx.lineWidth = 2;
+  for (let py = 82; py < wb; py += 24) { ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(1024, py); ctx.stroke(); }
   ctx.strokeStyle = '#23140D'; ctx.lineWidth = 3;
-  for (let rx = 30; rx < 1000; rx += 220) {
-    box(ctx, rx, 64, 22, wb - 64, '#5B341E'); box(ctx, rx + 40, 176, 86, 76, '#E5B24A');
-    dot(ctx, rx + 158, 122, 13, '#FFD87A', 3);
+  box(ctx, 424, 82, 168, 92, '#F7C86E');
+  ctx.beginPath(); ctx.moveTo(424, 82); ctx.lineTo(592, 174); ctx.moveTo(592, 82); ctx.lineTo(424, 174);
+  ctx.moveTo(508, 82); ctx.lineTo(508, 174); ctx.stroke();
+
+  for (let rx = 34; rx < 820; rx += 224) {
+    box(ctx, rx, 62, 22, wb - 62, '#5B341E');
+    rbox(ctx, rx + 42, 176, 86, 74, 8, '#E5B24A');
+    ctx.strokeStyle = '#B8292F'; ctx.beginPath(); ctx.moveTo(rx + 62, 176); ctx.lineTo(rx + 62, 250); ctx.moveTo(rx + 106, 176); ctx.lineTo(rx + 106, 250); ctx.stroke();
+    ctx.strokeStyle = '#23140D'; ctx.beginPath(); ctx.moveTo(rx + 158, 62); ctx.lineTo(rx + 158, 108); ctx.stroke();
+    dot(ctx, rx + 158, 120, 18, 'rgba(255,216,122,0.3)', 0);
+    dot(ctx, rx + 158, 120, 11, '#FFD87A', 2.8);
   }
   rbox(ctx, 844, 106, 118, wb - 106, [44, 44, 0, 0], '#FFD87A');
   ctx.fillStyle = '#23140D'; ctx.font = '900 12px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
@@ -154,10 +169,14 @@ function drawFarmyard(ctx, camX, wb) {
 }
 
 function drawLastSeen(ctx, lx, ly) {
-  ctx.save(); ctx.strokeStyle = '#FFD87A'; ctx.fillStyle = 'rgba(255,216,122,0.22)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
-  ctx.beginPath(); ctx.ellipse(lx, ly - 14, 24, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.translate(lx, ly - 16);
+  ctx.strokeStyle = '#FFD87A'; ctx.fillStyle = 'rgba(255,216,122,0.22)'; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.ellipse(-18, -8, 12, 16, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, 18, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(14, -14, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(22, -16); ctx.lineTo(31, -13); ctx.lineTo(22, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.setLineDash([]); ctx.fillStyle = '#FFD87A'; ctx.font = '900 11px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('LAST SEEN', lx, ly - 42); ctx.restore();
+  ctx.fillText('LAST SEEN', 2, -32); ctx.restore();
 }
 
 function drawFreedomDoor(ctx, gx) {
