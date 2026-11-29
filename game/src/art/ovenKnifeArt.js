@@ -1,6 +1,9 @@
 const K='#1E1713',G='#FFD87A',R='#B8292F',O='#FF7A1A',FN='"Trebuchet MS",sans-serif',M=Math,tau=M.PI*2;
 export function drawStageHazards(ctx, stage, fallingJars, clouds, camX, timeSec) {
-  for(const s of stage.spills||[]){const x=s.x-camX;if(x>=-120&&x<=1140){ell(ctx,x,s.y,s.radius,s.radius*0.44,'#9A5B25',3);ell(ctx,x-10,s.y-4,s.radius*0.25,s.radius*0.1,G,0);}}
+  for(const s of stage.spills||[]){
+    const x=s.x-camX;if(x>=-120&&x<=1140){ell(ctx,x,s.y,s.radius,s.radius*0.44,'#9A5B25',3);ell(ctx,x-10,s.y-4,s.radius*0.25,s.radius*0.1,G,0);
+    ctx.save();ctx.strokeStyle=K;ctx.lineWidth=2;box(ctx,x-37,s.y+18,74,16,5,'#F7EEDB');ctx.fillStyle=K;ctx.font=`900 9.5px ${FN}`;ctx.textAlign='center';ctx.fillText('GRAVY SLIP!',x,s.y+29);ctx.restore();}
+  }
   for(const c of stage.covers||[]){
     if(c.broken)continue;const x=c.x-camX;if(x<-100||x>1120)continue;
     ctx.save();ctx.translate(x+(c.shakeTimer>0?M.sin(timeSec*55)*4:0),c.y);ctx.strokeStyle=K;ctx.lineWidth=3.2;
@@ -47,7 +50,7 @@ function drawCagedPoult(ctx,x,y,freed,t){
   ctx.save();ctx.translate(x,y);ctx.strokeStyle=K;ctx.lineWidth=2.6;if(freed)ell(ctx,0,-10,42,30,'rgba(255,216,122,0.34)',0);
   box(ctx,-28,-36,56,48,6,'#B8743B');const hop=freed?-M.abs(M.sin(t*9))*18-10:0;
   ell(ctx,0,-6+hop,11,9,'#C85A26',2);ell(ctx,7,-14+hop,6,6,'#4B677E',2);ell(ctx,9,-15+hop,2.5,2.5,'#F7EEDB',1.4);ctx.fillStyle=G;ctx.fillRect(12,-15+hop,5,3);
-  ctx.fillStyle='#8F5A36';[-18,-4,10].forEach((sx)=>ctx.fillRect(sx,-34,8,44));box(ctx,-46,freed?-68:-54,92,19,6,freed?'#4A6B49':G);ctx.fillStyle=freed?'#F7EEDB':K;ctx.font=`900 10.5px ${FN}`;ctx.textAlign='center';ctx.fillText(freed?'POULT FREED!':'FREE ME! [E]',0,freed?-55:-41);ctx.restore();
+  ctx.fillStyle='#8F5A36';[-18,-4,10].forEach((sx)=>ctx.fillRect(sx,-34,8,44));box(ctx,-59,freed?-68:-54,118,19,6,freed?'#4A6B49':G);ctx.fillStyle=freed?'#F7EEDB':K;ctx.font=`900 10.5px ${FN}`;ctx.textAlign='center';ctx.fillText(freed?'POULT FREED!':'FREE ME! [E] +1000',0,freed?-55:-41);ctx.restore();
 }
 function drawRoaringFlames(ctx,t){
   const sw=M.sin(t*14)*4;[[R,44,-48,30,sw*0.5],[O,32,-38,20,sw*0.4],[G,18,-26,12,0]].forEach(([col,w,top,h,dx])=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-w,0);ctx.quadraticCurveTo(-w*0.9,-h,-w*0.4+dx,top+6);ctx.quadraticCurveTo(0,top,w*0.4-dx,top+8);ctx.quadraticCurveTo(w*0.9,-h,w,0);ctx.fill();});

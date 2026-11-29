@@ -15,7 +15,7 @@ export const PERK_CATALOG = Object.freeze([
   { id: 'scarecrow_strut', name: 'Scarecrow Strut', category: 'Aerial', mod: { jumpPct: 0.15, sprintBonus: 0.10 } },
   { id: 'skillet_parry', name: 'Skillet Parry', category: 'Defense', mod: { extraInvuln: 0.55 } },
   { id: 'wind_up_gizzard', name: 'Wind-Up Gizzard', category: 'Stamina', mod: { regenPct: 0.40 } },
-  { id: 'smoke_signal_plume', name: 'Smoke-Signal Plume', category: 'Stealth', mod: { decoyCdReducePct: 0.20, hideBonusSec: 0.8 } },
+  { id: 'smoke_signal_plume', name: 'Smoke-Signal Plume', category: 'Trick', mod: { decoyCdReducePct: 0.20, hideBonusSec: 0.8 } },
   { id: 'hearth_hopper', name: 'Hearth Hopper', category: 'Aerial', mod: { flutterBonus: 0.12 } },
 ]);
 export function applyPerkEffects(ownedIds = []) {

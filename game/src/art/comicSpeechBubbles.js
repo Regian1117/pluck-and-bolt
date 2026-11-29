@@ -2,8 +2,8 @@ export function drawComicSpeechBubbles(ctx, barks, callouts, turkey, farmer, cam
   const K = '#1E1713'; const C = '#F7EEDB';
   for (const bark of barks.active || []) {
     const isJed = bark.speaker === 'jed'; if (isJed && skipJed) continue;
-    const dx = Math.max(150, Math.min(isJed ? 875 : 680, (isJed ? farmer.x : turkey.x + 170) - camX));
-    const dy = Math.max(isJed ? 100 : 150, isJed ? farmer.y - 192 : turkey.y - turkey.z - 72);
+    const dx = Math.max(150, Math.min(isJed ? 875 : 545, (isJed ? farmer.x : turkey.x + 100) - camX));
+    const dy = Math.max(isJed ? 76 : 150, isJed ? farmer.y - 224 : turkey.y - turkey.z - 72);
     ctx.save(); ctx.font = '900 12.5px "Trebuchet MS",sans-serif'; const pW = isJed ? 28 : 0; const bW = ctx.measureText(bark.text).width + 24 + pW;
     ctx.fillStyle = C; ctx.strokeStyle = K; ctx.lineWidth = 2.8;
     ctx.beginPath(); ctx.roundRect(dx - bW / 2, dy - 28, bW, 28, 8); ctx.fill(); ctx.stroke();
