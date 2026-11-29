@@ -25,10 +25,10 @@ export function applyDeterministicShot(engine, rawShot, seed = 1) {
   }
   if(s==='hideout-refit'){
     e.startRun(seed,{skipAudio:true});e.frozenShot=true;e.route.currentStageIndex=1;const s2=e.route.stages[1];
-    const br={kind:'barrel',x:2945,y:324,radius:30,hp:99,hideable:true,occupied:true,broken:false,shakeTimer:0.25};
+    const br={kind:'barrel',x:2945,y:356,radius:30,hp:99,hideable:true,occupied:true,broken:false,shakeTimer:0.25};
     s2.covers=[br,...s2.covers.filter((c)=>Math.abs(c.x-2945)>160&&Math.abs(c.x-2630)>140)];s2.knives=[];s2.ovens=[];s2.spills=[];s2.cagedPoults=[];
-    Object.assign(e.turkey,{x:2945,y:324,hidingIn:br,feathers:2});Object.assign(e.farmer,{x:2630,y:324,mode:'SEARCH',lanternAngle:0.04});
-    e.lastSeen={x:2795,y:324};e.noise={noiseLevel:12,label:'QUIET',hearingRadiusMeters:2.4,hearingRadiusPx:38};
+    Object.assign(e.turkey,{x:2945,y:356,hidingIn:br,feathers:2});Object.assign(e.farmer,{x:2630,y:356,mode:'SEARCH',lanternAngle:0.04});
+    e.lastSeen={x:2795,y:356};e.noise={noiseLevel:12,label:'QUIET',hearingRadiusMeters:2.4,hearingRadiusPx:38};
     e.barks.active=[{speaker:'jed',text:'Did that cider barrel just cluck?',ttl:2.1,maxTtl:2.3}];
     e.cam.x=2400;e.ownedPerks=['greased_feathers','pepper_cloud_decoy'];e.stageScores=[1840,2120,0,0,0];e.route.maxDistancePx=4800;
     e.openHideoutShop(2,'OVEN_PREHEAT_425');e.hideoutOffer.choices=['barrel_dweller','scarecrow_strut','smoke_signal_plume'].map((id)=>PERK_CATALOG.find((p)=>p.id===id));

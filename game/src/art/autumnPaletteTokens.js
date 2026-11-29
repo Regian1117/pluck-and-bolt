@@ -2,7 +2,7 @@ export const AUTUMN_PALETTE = Object.freeze({ cream: '#F7EEDB', parchment: '#EFE
 export const INK_STROKE = Object.freeze({ thin: 2.5, medium: 3.5, bold: 4.5 });
 export const STAGE_THEMES = Object.freeze({
   1: { skyTop: '#F8D89C', skyBot: '#F7EEDB', wall: '#E9C68E', floorA: '#D59F61', floorB: '#C78D4F', twilight: 0 },
-  2: { skyTop: '#C86D3B', skyBot: '#F9D484', wall: '#A83B28', floorA: '#F2C98A', floorB: '#D6924E', twilight: 0 },
+  2: { skyTop: '#1E2749', skyBot: '#D98548', wall: '#A4412C', floorA: '#F2C98A', floorB: '#D49250', twilight: 0.28 },
   3: { skyTop: '#31294E', skyBot: '#C48A5A', wall: '#784A34', floorA: '#9D6E48', floorB: '#895E3B', twilight: 0.16 },
   4: { skyTop: '#F4CE97', skyBot: '#F7EEDB', wall: '#EED6B0', floorA: '#CCA06B', floorB: '#BA8B56', twilight: 0 },
   5: { skyTop: '#F5C98B', skyBot: '#F7EEDB', wall: '#F2DFC0', floorA: '#F5E7CE', floorB: '#D46646', twilight: 0 },

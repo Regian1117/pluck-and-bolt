@@ -23,6 +23,8 @@ function drawBarrelPeek(ctx,hx,hy){
   ctx.save();ctx.translate(hx,hy-34);[R,'#D95D24',G].forEach((col,i)=>{ctx.save();ctx.rotate(-0.4+i*0.4);ell(ctx,-20,-8,12,5,col,2.5);ctx.restore();});
   ctx.fillStyle='#6B3E26';ctx.strokeStyle=K;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-24,-14,48,9,4);ctx.fill();ctx.stroke();
   ctx.fillStyle=K;ctx.fillRect(-16,-5,32,11);ctx.fillStyle=C;ctx.beginPath();ctx.arc(-6,0,4.2,0,tau);ctx.arc(6,0,4.2,0,tau);ctx.fill();ctx.fillStyle=K;ctx.beginPath();ctx.arc(-5,0,2,0,tau);ctx.arc(7,0,2,0,tau);ctx.fill();
-  ell(ctx,13,4,3.5,5,R,2);ctx.fillStyle=G;ctx.beginPath();ctx.roundRect(-28,-38,56,20,6);ctx.fill();ctx.stroke();ctx.fillStyle=K;ctx.font='900 12px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('HIDDEN!',0,-28);ctx.restore();
+  ell(ctx,13,4,3.5,5,R,2);ctx.fillStyle=C;ctx.strokeStyle=K;ctx.lineWidth=2.6;ctx.beginPath();ctx.roundRect(-75,-63,150,30,8);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#3B7A4A';ctx.beginPath();ctx.roundRect(-72,-60,144,24,6);ctx.fill();
+  ctx.font='900 12px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=G;ctx.fillText('HIDDEN! 92% SAFE',0,-48);ctx.restore();
 }
 function ell(ctx,x,y,rx,ry,fill,lw){ctx.fillStyle=fill;ctx.strokeStyle=K;ctx.lineWidth=lw;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,tau);ctx.fill();ctx.stroke();}

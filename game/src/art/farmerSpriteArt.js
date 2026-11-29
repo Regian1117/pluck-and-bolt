@@ -1,10 +1,10 @@
 const K='#1E1713',G='#FFD87A',R='#B8292F',C='#F7EEDB',FN='"Trebuchet MS",sans-serif',M=Math,tau=M.PI*2;
 export function drawFarmerSprite(ctx, farmer, camX, timeSec, turkey = null, scaleOverride = 1) {
   const f=farmer,sc=scaleOverride,fx=f.x-camX,fy=f.y,lx=fx+f.facing*46*sc,ly=fy-46*sc,ch=f.mode==='CHASE'||f.lungeState!=='IDLE';
-  ctx.save();ctx.translate(lx,ly);ctx.rotate(f.lanternAngle);const rL=(ch?240:320)*sc,cone=ctx.createRadialGradient(0,0,12,0,0,rL);
-  cone.addColorStop(0,ch?'rgba(255,146,42,0.34)':'rgba(255,226,154,0.58)');cone.addColorStop(1,ch?'rgba(184,41,47,0)':'rgba(255,216,122,0)');
+  ctx.save();ctx.translate(lx,ly);ctx.rotate(f.lanternAngle);const rL=(ch?240:360)*sc,cone=ctx.createRadialGradient(0,0,12,0,0,rL);
+  cone.addColorStop(0,ch?'rgba(255,146,42,0.34)':'rgba(255,242,176,0.74)');cone.addColorStop(0.55,ch?'rgba(217,93,36,0.12)':'rgba(255,216,122,0.28)');cone.addColorStop(1,ch?'rgba(184,41,47,0)':'rgba(255,216,122,0)');
   ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rL,-0.44,0.44);ctx.fill();
-  ctx.strokeStyle=ch?'rgba(217,93,36,0.42)':'rgba(255,216,122,0.42)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(M.cos(-0.42)*230*sc,M.sin(-0.42)*230*sc);ctx.moveTo(0,0);ctx.lineTo(M.cos(0.42)*230*sc,M.sin(0.42)*230*sc);ctx.stroke();ctx.restore();
+  ctx.strokeStyle=ch?'rgba(217,93,36,0.42)':'rgba(255,232,140,0.74)';ctx.lineWidth=ch?1.6:2.2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(M.cos(-0.42)*rL*0.95,M.sin(-0.42)*rL*0.95);ctx.moveTo(0,0);ctx.lineTo(M.cos(0.42)*rL*0.95,M.sin(0.42)*rL*0.95);ctx.stroke();ctx.restore();
   if(ch&&turkey&&!turkey.hidingIn&&sc>=0.8){ctx.save();ctx.strokeStyle=R;ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(turkey.x-camX,turkey.y-turkey.z-20);ctx.stroke();ctx.restore();}
   ctx.save();ctx.fillStyle='rgba(30,23,19,0.28)';ctx.beginPath();ctx.ellipse(fx,fy+30*sc,46*sc,13*sc,0,0,tau);ctx.fill();
   ctx.translate(fx,fy-27*sc);ctx.scale(f.facing*2.15*sc,2.15*sc);const st=M.sin(f.stridePhase)*8;drawLeg(ctx,-6,6,-9-st,22,'#3B5C7A','#5A2D18');drawLeg(ctx,6,6,9+st,22,'#314D68','#5A2D18');
